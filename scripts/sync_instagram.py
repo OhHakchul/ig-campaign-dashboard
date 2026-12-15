@@ -1,18 +1,21 @@
 import json
 import os
 import shutil
-from datetime import datetime, timezone
+from datetime import datetime
 from pathlib import Path
 import urllib.error
 import urllib.parse
 import urllib.request
+from zoneinfo import ZoneInfo
 
 TOKEN = os.environ["IG_TOKEN"].strip()
 USER_ID = os.environ.get("IG_USER_ID", "17841475641106734").strip()
 CAMPAIGNS = json.loads(os.environ["CAMPAIGNS_JSON"])
 BASE = "https://graph.facebook.com/v22.0"
+KST = ZoneInfo("Asia/Seoul")
 
 AUDIENCE_KEYS = {"male_pct", "age_18_34_pct", "top_country"}
+SNAPSHOT_METRICS = ("views", "reach", "likes", "saves", "comments", "shares")
 
 
 def api_get(url: str) -> dict:
@@ -58,7 +61,69 @@ def fetch_insights(media: dict) -> dict:
         return {}
 
 
-def build_item(live: dict | None, manual: dict, show_metrics: bool, show_audience: bool) -> dict:
+def parse_kst_datetime(raw_ts: str) -> tuple[str, str]:
+    if not raw_ts:
+        return "", ""
+    normalized = raw_ts.replace("+0000", "+00:00").replace("Z", "+00:00")
+    dt = datetime.fromisoformat(normalized).astimezone(KST)
+    return dt.strftime("%Y-%m-%d"), dt.strftime("%H:%M")
+
+
+def load_snapshots(path: Path) -> dict:
+    if not path.exists():
+        return {}
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError:
+        return {}
+
+
+def update_post_snapshots(
+    snapshots: dict,
+    media_id: str,
+    pub_date: str,
+    today_str: str,
+    metrics: dict,
+) -> list[dict]:
+    post_hist = snapshots.setdefault(media_id, {})
+
+    if pub_date and pub_date < today_str and pub_date not in post_hist:
+        post_hist[pub_date] = {k: 0 for k in SNAPSHOT_METRICS}
+
+    post_hist[today_str] = {
+        k: int(metrics[k]) for k in SNAPSHOT_METRICS if metrics.get(k) is not None
+    }
+
+    start_date = pub_date or min(post_hist.keys())
+    try:
+        d0 = datetime.strptime(start_date, "%Y-%m-%d").date()
+    except ValueError:
+        d0 = None
+
+    series = []
+    for day_str in sorted(post_hist.keys()):
+        day_num = None
+        if d0 is not None:
+            try:
+                cur_d = datetime.strptime(day_str, "%Y-%m-%d").date()
+                day_num = max(0, (cur_d - d0).days)
+            except ValueError:
+                day_num = None
+        row = {"date": day_str, "day_num": day_num}
+        row.update(post_hist[day_str])
+        series.append(row)
+
+    return series
+
+
+def build_item(
+    live: dict | None,
+    manual: dict,
+    show_metrics: bool,
+    show_audience: bool,
+    snapshots: dict,
+    today_str: str,
+) -> dict:
     live = live or {}
     fallback = manual.get("fallback_metrics", {})
     insights = live.get("insights", {})
@@ -80,11 +145,14 @@ def build_item(live: dict | None, manual: dict, show_metrics: bool, show_audienc
     if not show_audience:
         highlights = {k: v for k, v in highlights.items() if k not in AUDIENCE_KEYS}
 
-    timestamp = live.get("timestamp", "")
-    pub_date = manual.get("published_date") or (timestamp[:10] if timestamp else "")
+    kst_date, kst_time = parse_kst_datetime(live.get("timestamp", ""))
+    pub_date = manual.get("published_date") or kst_date
+    media_id = live.get("id") or manual.get("media_id")
+
+    timeline = update_post_snapshots(snapshots, media_id, pub_date, today_str, metrics)
 
     entry = {
-        "media_id": live.get("id") or manual.get("media_id"),
+        "media_id": media_id,
         "campaign": manual.get("campaign") or "",
         "caption": live.get("caption", ""),
         "media_type": live.get("media_type", "VIDEO"),
@@ -93,10 +161,12 @@ def build_item(live: dict | None, manual: dict, show_metrics: bool, show_audienc
         "thumbnail_url": live.get("thumbnail_url") or live.get("media_url"),
         "permalink": live.get("permalink") or manual.get("permalink", ""),
         "published_date": pub_date,
+        "published_time": kst_time,
     }
 
     if show_metrics:
         entry["metrics"] = metrics
+        entry["timeline"] = timeline
         if highlights:
             entry["app_highlights"] = highlights
 
@@ -104,6 +174,13 @@ def build_item(live: dict | None, manual: dict, show_metrics: bool, show_audienc
 
 
 def main() -> None:
+    now_kst = datetime.now(KST)
+    today_str = now_kst.strftime("%Y-%m-%d")
+    synced_at = now_kst.isoformat()
+
+    snap_path = Path("history/snapshots.json")
+    snapshots = load_snapshots(snap_path)
+
     profile = fetch_profile()
     all_media = fetch_all_media()
     for item in all_media:
@@ -120,8 +197,6 @@ def main() -> None:
     shutil.copy2("index.html", dist / "index.html")
     (dist / ".nojekyll").write_text("", encoding="utf-8")
 
-    synced_at = datetime.now(timezone.utc).isoformat()
-
     for slug, cfg in CAMPAIGNS.items():
         show_metrics = bool(cfg.get("show_metrics", True))
         show_audience = bool(cfg.get("show_audience", False))
@@ -131,12 +206,16 @@ def main() -> None:
         if cfg.get("include_all"):
             for live in all_media:
                 manual = manual_by_id.get(live["id"], {})
-                items.append(build_item(live, manual, show_metrics, show_audience))
+                items.append(
+                    build_item(live, manual, show_metrics, show_audience, snapshots, today_str)
+                )
         else:
             for manual in cfg.get("reels", []):
                 mid = manual.get("media_id")
                 live = media_by_id.get(mid)
-                items.append(build_item(live, manual, show_metrics, show_audience))
+                items.append(
+                    build_item(live, manual, show_metrics, show_audience, snapshots, today_str)
+                )
 
         bundle = {
             "client_name": cfg.get("client_name", ""),
@@ -158,6 +237,12 @@ def main() -> None:
             json.dumps(bundle, ensure_ascii=False, indent=2),
             encoding="utf-8",
         )
+
+    snap_path.parent.mkdir(parents=True, exist_ok=True)
+    snap_path.write_text(
+        json.dumps(snapshots, ensure_ascii=False, indent=2, sort_keys=True),
+        encoding="utf-8",
+    )
 
 
 if __name__ == "__main__":
