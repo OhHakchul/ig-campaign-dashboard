@@ -210,7 +210,6 @@
       display: block;
       touch-action: pan-y;
     }
-    .chart-stage svg.clickable { cursor: pointer; }
     .tooltip {
       position: absolute;
       top: 8px;
@@ -230,7 +229,6 @@
     .tt-date { color: var(--muted); font-size: 0.74rem; }
     .tt-name { font-weight: 700; margin: 2px 0 6px; color: var(--text); }
     .tt-row { display: flex; justify-content: space-between; gap: 14px; }
-    .tt-hint { color: var(--accent); font-size: 0.72rem; margin-top: 6px; }
 
     /* Media Grid */
     .grid {
@@ -495,7 +493,8 @@
       active: new Set(SERIES_CONFIG.filter(s => s.defaultOn).map(s => s.key)),
       dualAxis: true,
       filter: "ALL",
-      groupMode: "post",
+      growthMode: "cumulative",
+      rangeDays: "all",
       hoverIdx: null
     };
 
@@ -603,6 +602,23 @@
       const d1 = new Date(`${snapDate}T00:00:00Z`);
       if (Number.isNaN(d0.getTime()) || Number.isNaN(d1.getTime())) return 0;
       return Math.max(0, Math.round((d1 - d0) / 86400000));
+    }
+
+    function enumerateDates(startDate, endDate) {
+      const d0 = new Date(`${startDate}T00:00:00Z`);
+      const d1 = new Date(`${endDate}T00:00:00Z`);
+      if (Number.isNaN(d0.getTime()) || Number.isNaN(d1.getTime()) || d0 > d1) {
+        return startDate ? [startDate] : [];
+      }
+      const dates = [];
+      const maxSteps = 366;
+      let cur = d0.getTime();
+      const end = d1.getTime();
+      while (cur <= end && dates.length < maxSteps) {
+        dates.push(new Date(cur).toISOString().slice(0, 10));
+        cur += 86400000;
+      }
+      return dates;
     }
 
     /* 1. PER-POST GROWTH TIMELINE: DAY 0 (0) -> TODAY -> DAILY POINTS */
@@ -857,12 +873,13 @@
       renderChart();
     }
 
-    /* 2. OVERVIEW MULTI-POST CHART */
-    function setupOverviewChart(items) {
+    /* 2. OVERVIEW CUMULATIVE / DAILY INSIGHTS CHART */
+    function setupOverviewChart(items, syncedAt) {
       const container = document.getElementById("timeline-mount");
       if (!container) return;
 
       const state = overviewChartState;
+      const syncDate = syncedAt ? String(syncedAt).slice(0, 10) : new Date().toISOString().slice(0, 10);
 
       function getPoints() {
         const filtered = items.filter(it => {
@@ -871,62 +888,119 @@
           return true;
         });
 
-        const chrono = [...filtered].reverse();
-        const dateCounts = {};
-        for (const it of chrono) {
-          const d = it.published_date || "";
-          dateCounts[d] = (dateCounts[d] || 0) + 1;
-        }
+        if (!filtered.length) return [];
 
-        if (state.groupMode === "day") {
-          const byDay = new Map();
-          for (const it of chrono) {
-            const d = it.published_date || "Unknown";
-            const m = it.metrics || {};
-            if (!byDay.has(d)) {
-              byDay.set(d, {
-                dateLabel: d.slice(5),
-                fullDate: d,
-                title: shortLabel(it, 36),
-                postCount: 0,
-                media_id: it.media_id,
-                views: 0,
-                reach: 0,
-                likes: 0,
-                saves: 0
-              });
-            }
-            const bucket = byDay.get(d);
-            bucket.postCount += 1;
-            bucket.views += Number(m.views || 0);
-            bucket.reach += Number(m.reach || 0);
-            bucket.likes += Number(m.likes || 0);
-            bucket.saves += Number(m.saves || 0);
-            if (bucket.postCount > 1) {
-              bucket.title = `${bucket.postCount} posts published on ${d}`;
-              bucket.media_id = null;
+        let minDate = syncDate;
+        let maxDate = syncDate;
+        let firstTrackedDate = null;
+
+        const normalizedItems = filtered.map(it => {
+          const mNow = it.metrics || {};
+          const byDate = new Map();
+
+          if (Array.isArray(it.timeline)) {
+            for (const row of it.timeline) {
+              if (!row.date) continue;
+              const vals = {
+                views: Number(row.views || 0),
+                reach: Number(row.reach || 0),
+                likes: Number(row.likes || 0),
+                saves: Number(row.saves || 0)
+              };
+              byDate.set(row.date, vals);
+              if (row.date < minDate) minDate = row.date;
+              if (row.date > maxDate) maxDate = row.date;
+              if ((vals.views > 0 || vals.reach > 0 || vals.likes > 0 || vals.saves > 0) &&
+                  (!firstTrackedDate || row.date < firstTrackedDate)) {
+                firstTrackedDate = row.date;
+              }
             }
           }
-          return Array.from(byDay.values());
-        }
 
-        return chrono.map(it => {
-          const d = it.published_date || "";
-          const m = it.metrics || {};
-          const sameDay = dateCounts[d] > 1;
-          const timeSuffix = sameDay && it.published_time ? ` ${it.published_time}` : "";
+          const pub = it.published_date || "";
+          if (pub) {
+            if (pub < minDate) minDate = pub;
+            if (!byDate.has(pub)) {
+              byDate.set(pub, { views: 0, reach: 0, likes: 0, saves: 0 });
+            }
+          }
+
+          const latestVals = {
+            views: Number(mNow.views || 0),
+            reach: Number(mNow.reach || 0),
+            likes: Number(mNow.likes || 0),
+            saves: Number(mNow.saves || 0)
+          };
+          byDate.set(syncDate, latestVals);
+          if ((latestVals.views > 0 || latestVals.reach > 0 || latestVals.likes > 0 || latestVals.saves > 0) &&
+              (!firstTrackedDate || syncDate < firstTrackedDate)) {
+            firstTrackedDate = syncDate;
+          }
+
+          const sortedDates = Array.from(byDate.keys()).sort();
+          return { pubDate: pub || sortedDates[0] || syncDate, byDate, sortedDates };
+        });
+
+        const allDates = enumerateDates(minDate, maxDate);
+        const pointers = normalizedItems.map(() => ({ idx: -1, last: { views: 0, reach: 0, likes: 0, saves: 0 } }));
+
+        const cumulativeSeries = allDates.map(d => {
+          let views = 0;
+          let reach = 0;
+          let likes = 0;
+          let saves = 0;
+          let activePosts = 0;
+
+          normalizedItems.forEach((ni, i) => {
+            if (d >= ni.pubDate) activePosts += 1;
+            const p = pointers[i];
+            while (p.idx + 1 < ni.sortedDates.length && ni.sortedDates[p.idx + 1] <= d) {
+              p.idx += 1;
+              p.last = ni.byDate.get(ni.sortedDates[p.idx]);
+            }
+            views += p.last.views;
+            reach += p.last.reach;
+            likes += p.last.likes;
+            saves += p.last.saves;
+          });
+
           return {
-            dateLabel: `${d.slice(5)}${timeSuffix}`,
-            fullDate: `${d}${timeSuffix}`,
-            title: shortLabel(it, 36),
-            postCount: 1,
-            media_id: it.media_id,
-            views: Number(m.views || 0),
-            reach: Number(m.reach || 0),
-            likes: Number(m.likes || 0),
-            saves: Number(m.saves || 0)
+            date: d,
+            dateLabel: d.slice(5),
+            activePosts,
+            views,
+            reach,
+            likes,
+            saves,
+            isPreTracking: firstTrackedDate ? d < firstTrackedDate : false
           };
         });
+
+        let series = cumulativeSeries;
+        if (state.growthMode === "daily") {
+          const tracked = cumulativeSeries.filter(pt => !pt.isPreTracking);
+          const source = tracked.length ? tracked : cumulativeSeries;
+          series = source.map((pt, idx) => {
+            if (idx === 0) return { ...pt, isBaseline: true };
+            const prev = source[idx - 1];
+            return {
+              ...pt,
+              views: Math.max(0, pt.views - prev.views),
+              reach: Math.max(0, pt.reach - prev.reach),
+              likes: Math.max(0, pt.likes - prev.likes),
+              saves: Math.max(0, pt.saves - prev.saves)
+            };
+          });
+        }
+
+        if (state.rangeDays !== "all") {
+          const limit = Number(state.rangeDays);
+          if (limit > 0 && series.length > limit) {
+            series = series.slice(-limit);
+          }
+        }
+
+        return series;
       }
 
       function renderChart() {
@@ -993,12 +1067,12 @@
           for (const s of visibleSeries) {
             const coords = pts.map((pt, idx) => `${xAt(idx).toFixed(1)},${yAt(pt[s.key], s.axis).toFixed(1)}`);
             if (pts.length > 1) {
-              linesSvg += `<polyline fill="none" stroke="${s.color}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" points="${coords.join(" ")}" />`;
+              linesSvg += `<polyline fill="none" stroke="${s.color}" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" points="${coords.join(" ")}" />`;
             }
             pts.forEach((pt, idx) => {
               const cx = xAt(idx).toFixed(1);
               const cy = yAt(pt[s.key], s.axis).toFixed(1);
-              const r = state.hoverIdx === idx ? 5.5 : 3.5;
+              const r = (pts.length === 1 || state.hoverIdx === idx) ? 5.5 : 3.6;
               linesSvg += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${s.color}" stroke="#0f1115" stroke-width="1.5" />`;
             });
           }
@@ -1010,11 +1084,10 @@
           hoverLineSvg = `<line x1="${hx}" y1="${pad.top}" x2="${hx}" y2="${pad.top + plotH}" stroke="#6b7280" stroke-width="1" stroke-dasharray="4 3" />`;
         }
 
-        const clickable = state.groupMode === "post" ? "clickable" : "";
         const stage = container.querySelector(".chart-stage");
         stage.innerHTML = `
           <div id="chart-tooltip" class="tooltip"></div>
-          <svg id="timeline-svg" class="${clickable}" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">
+          <svg id="timeline-svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">
             ${gridSvg}
             ${xLabelsSvg}
             ${hoverLineSvg}
@@ -1024,18 +1097,19 @@
         const tooltip = document.getElementById("chart-tooltip");
         if (state.hoverIdx !== null && pts[state.hoverIdx]) {
           const pt = pts[state.hoverIdx];
+          const isDailyGain = state.growthMode === "daily" && !pt.isBaseline;
+          const prefix = isDailyGain ? "+" : "";
           const rows = visibleSeries.map(s => `
             <div class="tt-row">
               <span style="color:${s.color}">● ${s.label}</span>
-              <strong>${Number(pt[s.key] || 0).toLocaleString()}</strong>
+              <strong>${prefix}${Number(pt[s.key] || 0).toLocaleString()}</strong>
             </div>`).join("");
           tooltip.innerHTML = `
-            <div class="tt-date">${escapeHtml(pt.fullDate)}</div>
-            <div class="tt-name">${escapeHtml(pt.title)}</div>
-            ${rows || `<div class="tt-date">Enable at least one metric above</div>`}
-            ${pt.media_id ? `<div class="tt-hint">Click to open post & growth graph →</div>` : ""}`;
+            <div class="tt-date">${escapeHtml(pt.date)} · ${pt.activePosts} active post${pt.activePosts === 1 ? "" : "s"}</div>
+            <div class="tt-name">${isDailyGain ? "Daily Gain" : (pt.isBaseline ? "Tracking Baseline" : "Cumulative Total")}</div>
+            ${rows || `<div class="tt-date">Enable at least one metric above</div>`}`;
           tooltip.classList.add("visible");
-          const xPct = pts.length > 1 ? state.hoverIdx / (pts.length - 1) : 0.5;
+          const xPct = pts.length > 1 ? state.hoverIdx / (pts.length - 1) : 0.2;
           tooltip.style.left = xPct > 0.62 ? "auto" : "16px";
           tooltip.style.right = xPct > 0.62 ? "16px" : "auto";
         }
@@ -1064,12 +1138,6 @@
             renderChart();
           }
         }, { passive: true });
-        svg.addEventListener("click", evt => {
-          const clickedIdx = state.hoverIdx !== null ? state.hoverIdx : indexFromEvent(evt);
-          if (clickedIdx !== null && pts[clickedIdx] && pts[clickedIdx].media_id) {
-            navigateToPost(pts[clickedIdx].media_id, true);
-          }
-        });
         svg.addEventListener("mouseleave", () => {
           state.hoverIdx = null;
           renderChart();
@@ -1079,17 +1147,23 @@
       container.innerHTML = `
         <div class="chart-top">
           <div>
-            <div class="chart-title">Catalog Overview</div>
-            <div class="chart-sub">Click pills to toggle metrics, or open any post to view its timeline at the top</div>
+            <div class="chart-title">Insights Overview (Per Day)</div>
+            <div class="chart-sub">Daily cumulative totals and daily gains across your posts</div>
           </div>
           <div class="controls">
             ${SERIES_CONFIG.map(s => `
               <button type="button" class="series-btn ${state.active.has(s.key) ? "" : "off"}" data-series="${s.key}">
                 <span class="dot" style="background:${s.color}"></span>${s.label}
               </button>`).join("")}
-            <select id="group-mode" class="mode-select" aria-label="Grouping mode">
-              <option value="post" ${state.groupMode === "post" ? "selected" : ""}>By Post (Individual)</option>
-              <option value="day" ${state.groupMode === "day" ? "selected" : ""}>By Day (Combined)</option>
+            <select id="overview-growth-mode" class="mode-select" aria-label="Growth display mode">
+              <option value="cumulative" ${state.growthMode === "cumulative" ? "selected" : ""}>Cumulative (Total)</option>
+              <option value="daily" ${state.growthMode === "daily" ? "selected" : ""}>Daily Gain (+ / day)</option>
+            </select>
+            <select id="overview-range-mode" class="mode-select" aria-label="Date range">
+              <option value="all" ${state.rangeDays === "all" ? "selected" : ""}>All Time</option>
+              <option value="7" ${state.rangeDays === "7" ? "selected" : ""}>Last 7 Days</option>
+              <option value="14" ${state.rangeDays === "14" ? "selected" : ""}>Last 14 Days</option>
+              <option value="30" ${state.rangeDays === "30" ? "selected" : ""}>Last 30 Days</option>
             </select>
             <select id="filter-type" class="mode-select" aria-label="Filter format">
               <option value="ALL" ${state.filter === "ALL" ? "selected" : ""}>All Formats</option>
@@ -1118,8 +1192,14 @@
         });
       });
 
-      document.getElementById("group-mode").addEventListener("change", e => {
-        state.groupMode = e.target.value;
+      document.getElementById("overview-growth-mode").addEventListener("change", e => {
+        state.growthMode = e.target.value;
+        state.hoverIdx = null;
+        renderChart();
+      });
+
+      document.getElementById("overview-range-mode").addEventListener("change", e => {
+        state.rangeDays = e.target.value;
         state.hoverIdx = null;
         renderChart();
       });
@@ -1149,7 +1229,6 @@
       const prevUrl = prevItem ? buildUrl(key, prevItem.media_id) : "#";
       const nextUrl = nextItem ? buildUrl(key, nextItem.media_id) : "#";
 
-      // Use the post's dedicated share_key (when available in admin view) so shared links never expose admin keys
       const shareKey = item.share_key || key;
       const shareRelUrl = item.share_key ? buildUrl(shareKey, null) : window.location.search;
       const shareFullUrl = new URL(shareRelUrl, window.location.href).toString();
@@ -1348,7 +1427,7 @@
         <section class="grid">${cardsHtml}</section>`;
 
       if (data.show_metrics && data.items.length) {
-        setupOverviewChart(data.items);
+        setupOverviewChart(data.items, data.synced_at);
       }
     }
 
