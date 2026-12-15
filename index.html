@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Instagram Performance & Portfolio</title>
+  <style>
+    :root {
+      --bg: #0f1115;
+      --card: #181b22;
+      --border: #262b36;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --accent: #facc15;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 28px 18px 64px; }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 16px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 24px;
+    }
+    .client { color: var(--accent); font-size: 0.85rem; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; }
+    h1 { margin: 4px 0 6px; font-size: 1.55rem; }
+    .meta { color: var(--muted); font-size: 0.88rem; }
+    .summary {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 12px;
+      margin-bottom: 28px;
+    }
+    .stat-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+    .stat-label { color: var(--muted); font-size: 0.78rem; }
+    .stat-val { font-size: 1.35rem; font-weight: 700; margin-top: 2px; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      gap: 20px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .media-box {
+      position: relative;
+      aspect-ratio: 4 / 5;
+      background: #090a0d;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .media-box img, .media-box video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .badge {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      background: rgba(15, 17, 21, 0.82);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 600;
+    }
+    .body { padding: 16px; flex: 1; display: flex; flex-direction: column; gap: 12px; }
+    .campaign-title { font-weight: 700; font-size: 1rem; color: var(--accent); }
+    .caption {
+      font-size: 0.88rem;
+      color: #d1d5db;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      white-space: pre-line;
+    }
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+    .m-item { background: #12151b; border-radius: 8px; padding: 8px; }
+    .m-k { font-size: 0.7rem; color: var(--muted); }
+    .m-v { font-size: 0.95rem; font-weight: 700; }
+    .highlights {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .pill {
+      font-size: 0.74rem;
+      background: #202531;
+      border: 1px solid var(--border);
+      padding: 3px 8px;
+      border-radius: 6px;
+      color: #e5e7eb;
+    }
+    .footer-link {
+      margin-top: auto;
+      padding-top: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    .footer-link a { color: var(--accent); text-decoration: none; font-weight: 600; }
+    .empty {
+      max-width: 480px;
+      margin: 100px auto;
+      text-align: center;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 28px;
+    }
+  </style>
+</head>
+<body>
+  <div id="app" class="wrap"></div>
+  <script>
+    const METRIC_LABELS = {
+      views: "Views",
+      reach: "Reach",
+      skip_rate_pct: "3s Skip Rate",
+      avg_watch_sec: "Avg Watch",
+      likes: "Likes",
+      comments: "Comments",
+      saves: "Saves",
+      shares: "Shares",
+      reposts: "Reposts"
+    };
+
+    const HIGHLIGHT_LABELS = {
+      product_taps: "Product Taps",
+      non_follower_pct: "Non-Followers",
+      reels_tab_pct: "Reels Tab",
+      explore_pct: "Explore",
+      male_pct: "Male Audience",
+      age_18_34_pct: "Age 18–34",
+      top_country: "Top Country"
+    };
+
+    function fmtVal(key, val) {
+      if (key.endsWith("_pct")) return `${val}%`;
+      if (key.endsWith("_sec")) return `${val}s`;
+      if (typeof val === "number") return val.toLocaleString();
+      return val;
+    }
+
+    async function init() {
+      const root = document.getElementById("app");
+      const key = new URLSearchParams(window.location.search).get("key");
+      if (!key || !/^[a-zA-Z0-9_-]+$/.test(key)) {
+        root.innerHTML = `<div class="empty"><h2>Access Key Required</h2><p>Open this page using your private report link.</p></div>`;
+        return;
+      }
+
+      const res = await fetch(`./data/shares/${encodeURIComponent(key)}.json`);
+      if (!res.ok) {
+        root.innerHTML = `<div class="empty"><h2>Report Not Found</h2><p>This link is invalid or has expired.</p></div>`;
+        return;
+      }
+
+      const data = await res.json();
+      document.title = data.report_title || data.client_name || "Instagram Report";
+
+      let summaryHtml = "";
+      if (data.show_metrics && data.items.length) {
+        const totals = data.items.reduce((acc, it) => {
+          const m = it.metrics || {};
+          acc.views += m.views || 0;
+          acc.reach += m.reach || 0;
+          acc.likes += m.likes || 0;
+          acc.saves += m.saves || 0;
+          acc.shares += m.shares || 0;
+          return acc;
+        }, { views: 0, reach: 0, likes: 0, saves: 0, shares: 0 });
+
+        summaryHtml = `
+          <section class="summary">
+            <div class="stat-box"><div class="stat-label">Items</div><div class="stat-val">${data.items.length}</div></div>
+            <div class="stat-box"><div class="stat-label">Total Views</div><div class="stat-val">${totals.views.toLocaleString()}</div></div>
+            <div class="stat-box"><div class="stat-label">Total Reach</div><div class="stat-val">${totals.reach.toLocaleString()}</div></div>
+            <div class="stat-box"><div class="stat-label">Likes</div><div class="stat-val">${totals.likes.toLocaleString()}</div></div>
+            <div class="stat-box"><div class="stat-label">Saves & Shares</div><div class="stat-val">${(totals.saves + totals.shares).toLocaleString()}</div></div>
+          </section>`;
+      }
+
+      const cardsHtml = data.items.map(item => {
+        const isVideo = item.media_type === "VIDEO" && item.media_url;
+        const preview = isVideo
+          ? `<video src="${item.media_url}" poster="${item.thumbnail_url || ""}" controls playsinline preload="metadata"></video>`
+          : `<img src="${item.thumbnail_url || item.media_url || ""}" alt="Instagram media" loading="lazy" />`;
+
+        let metricsHtml = "";
+        if (data.show_metrics && item.metrics) {
+          const entries = Object.entries(item.metrics);
+          if (entries.length) {
+            metricsHtml = `<div class="metrics">${entries.map(([k, v]) => `
+              <div class="m-item">
+                <div class="m-k">${METRIC_LABELS[k] || k}</div>
+                <div class="m-v">${fmtVal(k, v)}</div>
+              </div>`).join("")}</div>`;
+          }
+        }
+
+        let highlightsHtml = "";
+        if (data.show_metrics && item.app_highlights) {
+          const pills = Object.entries(item.app_highlights);
+          if (pills.length) {
+            highlightsHtml = `<div class="highlights">${pills.map(([k, v]) =>
+              `<span class="pill">${HIGHLIGHT_LABELS[k] || k}: <strong>${fmtVal(k, v)}</strong></span>`
+            ).join("")}</div>`;
+          }
+        }
+
+        return `
+          <article class="card">
+            <div class="media-box">
+              <span class="badge">${item.media_product_type || item.media_type}</span>
+              ${preview}
+            </div>
+            <div class="body">
+              ${item.campaign ? `<div class="campaign-title">${item.campaign}</div>` : ""}
+              ${item.caption ? `<div class="caption">${item.caption}</div>` : ""}
+              ${metricsHtml}
+              ${highlightsHtml}
+              <div class="footer-link">
+                <span>${item.published_date || ""}</span>
+                <a href="${item.permalink}" target="_blank" rel="noopener">Open on Instagram ↗</a>
+              </div>
+            </div>
+          </article>`;
+      }).join("");
+
+      const synced = new Date(data.synced_at).toLocaleString();
+      root.innerHTML = `
+        <header>
+          <div>
+            <div class="client">${data.client_name}</div>
+            <h1>${data.report_title}</h1>
+            <div class="meta">${data.creator_handle} · Updated ${synced}</div>
+          </div>
+        </header>
+        ${summaryHtml}
+        <section class="grid">${cardsHtml}</section>`;
+    }
+
+    init();
+  </script>
+</body>
+</html>
