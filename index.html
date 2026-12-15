@@ -9,14 +9,11 @@
     :root {
       --bg: #0f1115;
       --card: #181b22;
+      --card-hover: #1e222b;
       --border: #262b36;
       --text: #f3f4f6;
       --muted: #9ca3af;
       --accent: #facc15;
-      --c-views: #facc15;
-      --c-reach: #38bdf8;
-      --c-likes: #f472b6;
-      --c-saves: #34d399;
     }
     * { box-sizing: border-box; }
     body {
@@ -26,6 +23,7 @@
       color: var(--text);
       line-height: 1.5;
     }
+    a { color: inherit; }
     .wrap { max-width: 1120px; margin: 0 auto; padding: 28px 18px 64px; }
     header {
       display: flex;
@@ -40,6 +38,8 @@
     .client { color: var(--accent); font-size: 0.85rem; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; }
     h1 { margin: 4px 0 6px; font-size: 1.55rem; }
     .meta { color: var(--muted); font-size: 0.88rem; }
+
+    /* Summary Strip */
     .summary {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
@@ -91,7 +91,7 @@
       font-size: 0.8rem;
       font-weight: 600;
       cursor: pointer;
-      transition: opacity 0.15s, border-color 0.15s;
+      transition: opacity 0.15s;
     }
     .series-btn.off { opacity: 0.42; }
     .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
@@ -113,6 +113,7 @@
       width: 100%;
       height: auto;
       display: block;
+      cursor: pointer;
       touch-action: pan-y;
     }
     .tooltip {
@@ -134,6 +135,7 @@
     .tt-date { color: var(--muted); font-size: 0.74rem; }
     .tt-name { font-weight: 700; margin: 2px 0 6px; color: var(--text); }
     .tt-row { display: flex; justify-content: space-between; gap: 14px; }
+    .tt-hint { color: var(--accent); font-size: 0.72rem; margin-top: 6px; }
 
     /* Media Grid */
     .grid {
@@ -148,6 +150,15 @@
       overflow: hidden;
       display: flex;
       flex-direction: column;
+      transition: border-color 0.15s, transform 0.15s;
+    }
+    .card:hover {
+      border-color: #3b4252;
+      transform: translateY(-2px);
+    }
+    .card-link-wrap {
+      text-decoration: none;
+      display: block;
     }
     .media-box {
       position: relative;
@@ -207,14 +218,167 @@
     }
     .footer-link {
       margin-top: auto;
-      padding-top: 8px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 10px;
       font-size: 0.8rem;
       color: var(--muted);
     }
-    .footer-link a { color: var(--accent); text-decoration: none; font-weight: 600; }
+    .footer-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .link-open {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 600;
+    }
+    .link-ig {
+      color: var(--muted);
+      text-decoration: none;
+    }
+    .link-ig:hover, .link-open:hover { text-decoration: underline; }
+
+    /* Single Post View */
+    .post-nav-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 16px;
+      margin-bottom: 22px;
+    }
+    .nav-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+    .nav-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #12151b;
+      border: 1px solid var(--border);
+      color: var(--text);
+      text-decoration: none;
+      padding: 7px 13px;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .nav-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .nav-btn.disabled {
+      opacity: 0.35;
+      pointer-events: none;
+    }
+    .pos-label {
+      font-size: 0.82rem;
+      color: var(--muted);
+      padding: 0 4px;
+    }
+    .detail-layout {
+      display: grid;
+      grid-template-columns: minmax(280px, 430px) 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+    @media (max-width: 820px) {
+      .detail-layout { grid-template-columns: 1fr; }
+    }
+    .detail-media {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+    }
+    .detail-media .media-box {
+      aspect-ratio: 4 / 5;
+      max-height: 620px;
+    }
+    .detail-media-foot {
+      padding: 12px 16px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+    .detail-info {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .detail-title {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--accent);
+      margin: 0;
+    }
+    .detail-caption {
+      font-size: 0.94rem;
+      color: #e5e7eb;
+      white-space: pre-line;
+      line-height: 1.65;
+    }
+    .detail-metrics {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+      gap: 10px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+    .detail-metrics .m-item { padding: 11px 12px; }
+    .detail-metrics .m-v { font-size: 1.15rem; margin-top: 2px; }
+
+    /* Bottom Adjacent Post Cards */
+    .adj-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-top: 26px;
+    }
+    @media (max-width: 640px) {
+      .adj-grid { grid-template-columns: 1fr; }
+    }
+    .adj-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      text-decoration: none;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      transition: border-color 0.15s;
+    }
+    .adj-card:hover { border-color: var(--accent); }
+    .adj-card.right { text-align: right; }
+    .adj-card.empty-slot {
+      opacity: 0.35;
+      pointer-events: none;
+    }
+    .adj-dir { font-size: 0.76rem; color: var(--accent); font-weight: 600; }
+    .adj-title { font-size: 0.92rem; font-weight: 700; color: var(--text); }
+    .adj-date { font-size: 0.76rem; color: var(--muted); }
+
     .empty {
       max-width: 480px;
       margin: 100px auto;
@@ -258,17 +422,65 @@
       { key: "saves", label: "Saves", color: "#34d399", axis: "right", defaultOn: false }
     ];
 
+    let appState = {
+      key: null,
+      data: null,
+      postId: null
+    };
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
     function fmtVal(key, val) {
       if (key.endsWith("_pct")) return `${val}%`;
       if (key.endsWith("_sec")) return `${val}s`;
       if (typeof val === "number") return val.toLocaleString();
-      return val;
+      return escapeHtml(val);
     }
 
-    function shortLabel(item) {
-      if (item.campaign) return item.campaign.slice(0, 34);
-      const firstLine = (item.caption || "").split("\n").find(Boolean) || item.media_id;
-      return firstLine.slice(0, 34);
+    function shortLabel(item, maxLen = 40) {
+      if (item.campaign) return item.campaign.slice(0, maxLen);
+      const firstLine = (item.caption || "").split("\n").find(Boolean) || item.media_id || "Post";
+      return firstLine.slice(0, maxLen);
+    }
+
+    function buildUrl(key, postId = null) {
+      const params = new URLSearchParams();
+      params.set("key", key);
+      if (postId) params.set("post", postId);
+      return `?${params.toString()}`;
+    }
+
+    function navigateToPost(postId, push = true) {
+      appState.postId = postId || null;
+      if (push) {
+        history.pushState({ postId: appState.postId }, "", buildUrl(appState.key, appState.postId));
+      }
+      renderApp();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function renderMediaPreview(item) {
+      const isVideo = item.media_type === "VIDEO" && item.media_url;
+      if (isVideo) {
+        return `<video src="${escapeHtml(item.media_url)}" poster="${escapeHtml(item.thumbnail_url || "")}" controls playsinline preload="metadata"></video>`;
+      }
+      return `<img src="${escapeHtml(item.thumbnail_url || item.media_url || "")}" alt="Instagram media" loading="lazy" />`;
+    }
+
+    function renderHighlights(data, item) {
+      if (!data.show_metrics || !item.app_highlights) return "";
+      const pills = Object.entries(item.app_highlights);
+      if (!pills.length) return "";
+      return `<div class="highlights">${pills.map(([k, v]) =>
+        `<span class="pill">${escapeHtml(HIGHLIGHT_LABELS[k] || k)}: <strong>${fmtVal(k, v)}</strong></span>`
+      ).join("")}</div>`;
     }
 
     function setupTimelineChart(items) {
@@ -352,7 +564,7 @@
         pts.forEach((it, idx) => {
           if (idx % step === 0 || idx === pts.length - 1) {
             const x = xAt(idx);
-            xLabelsSvg += `<text x="${x}" y="${H - 14}" text-anchor="middle" fill="#9ca3af" font-size="11">${(it.published_date || "").slice(5)}</text>`;
+            xLabelsSvg += `<text x="${x}" y="${H - 14}" text-anchor="middle" fill="#9ca3af" font-size="11">${escapeHtml((it.published_date || "").slice(5))}</text>`;
           }
         });
 
@@ -402,9 +614,10 @@
               <strong>${Number(m[s.key] || 0).toLocaleString()}</strong>
             </div>`).join("");
           tooltip.innerHTML = `
-            <div class="tt-date">${item.published_date || ""} · ${item.media_product_type || item.media_type}</div>
-            <div class="tt-name">${shortLabel(item)}</div>
-            ${rows || `<div class="tt-date">Enable at least one metric above</div>`}`;
+            <div class="tt-date">${escapeHtml(item.published_date || "")} · ${escapeHtml(item.media_product_type || item.media_type)}</div>
+            <div class="tt-name">${escapeHtml(shortLabel(item, 36))}</div>
+            ${rows || `<div class="tt-date">Enable at least one metric above</div>`}
+            <div class="tt-hint">Click to open post →</div>`;
           tooltip.classList.add("visible");
           const xPct = pts.length > 1 ? state.hoverIdx / (pts.length - 1) : 0.5;
           tooltip.style.left = xPct > 0.62 ? "auto" : "16px";
@@ -412,21 +625,35 @@
         }
 
         const svg = document.getElementById("timeline-svg");
-        const handlePointer = evt => {
-          if (!pts.length) return;
+        const indexFromEvent = evt => {
+          if (!pts.length) return null;
           const rect = svg.getBoundingClientRect();
           const relX = ((evt.clientX - rect.left) / rect.width) * W;
           const clamped = Math.max(pad.left, Math.min(W - pad.right, relX));
           const ratio = pts.length > 1 ? (clamped - pad.left) / plotW : 0;
-          const nextIdx = Math.round(ratio * (pts.length - 1));
-          if (nextIdx !== state.hoverIdx) {
+          return Math.round(ratio * (pts.length - 1));
+        };
+
+        svg.addEventListener("mousemove", evt => {
+          const nextIdx = indexFromEvent(evt);
+          if (nextIdx !== null && nextIdx !== state.hoverIdx) {
             state.hoverIdx = nextIdx;
             renderChart();
           }
-        };
-
-        svg.addEventListener("mousemove", handlePointer);
-        svg.addEventListener("touchstart", e => handlePointer(e.touches[0]), { passive: true });
+        });
+        svg.addEventListener("touchstart", e => {
+          const nextIdx = indexFromEvent(e.touches[0]);
+          if (nextIdx !== null) {
+            state.hoverIdx = nextIdx;
+            renderChart();
+          }
+        }, { passive: true });
+        svg.addEventListener("click", evt => {
+          const clickedIdx = state.hoverIdx !== null ? state.hoverIdx : indexFromEvent(evt);
+          if (clickedIdx !== null && pts[clickedIdx]) {
+            navigateToPost(pts[clickedIdx].media_id, true);
+          }
+        });
         svg.addEventListener("mouseleave", () => {
           state.hoverIdx = null;
           renderChart();
@@ -437,7 +664,7 @@
         <div class="chart-top">
           <div>
             <div class="chart-title">Performance Timeline</div>
-            <div class="chart-sub">Chronological performance across posts — click pills to show or hide lines</div>
+            <div class="chart-sub">Toggle metrics on/off or click any point to open that post</div>
           </div>
           <div class="controls">
             ${SERIES_CONFIG.map(s => `
@@ -485,21 +712,103 @@
       renderChart();
     }
 
-    async function init() {
-      const root = document.getElementById("app");
-      const key = new URLSearchParams(window.location.search).get("key");
-      if (!key || !/^[a-zA-Z0-9_-]+$/.test(key)) {
-        root.innerHTML = `<div class="empty"><h2>Access Key Required</h2><p>Open this page using your private report link.</p></div>`;
-        return;
+    function renderSinglePost(root, key, data, postIndex) {
+      const items = data.items;
+      const item = items[postIndex];
+      const prevItem = postIndex > 0 ? items[postIndex - 1] : null;
+      const nextItem = postIndex < items.length - 1 ? items[postIndex + 1] : null;
+
+      const allUrl = buildUrl(key, null);
+      const prevUrl = prevItem ? buildUrl(key, prevItem.media_id) : "#";
+      const nextUrl = nextItem ? buildUrl(key, nextItem.media_id) : "#";
+
+      let metricsHtml = "";
+      if (data.show_metrics && item.metrics) {
+        const entries = Object.entries(item.metrics);
+        if (entries.length) {
+          metricsHtml = `<div class="detail-metrics">${entries.map(([k, v]) => `
+            <div class="m-item">
+              <div class="m-k">${escapeHtml(METRIC_LABELS[k] || k)}</div>
+              <div class="m-v">${fmtVal(k, v)}</div>
+            </div>`).join("")}</div>`;
+        }
       }
 
-      const res = await fetch(`./data/shares/${encodeURIComponent(key)}.json`);
-      if (!res.ok) {
-        root.innerHTML = `<div class="empty"><h2>Report Not Found</h2><p>This link is invalid or has expired.</p></div>`;
-        return;
-      }
+      const synced = new Date(data.synced_at).toLocaleString();
+      document.title = `${shortLabel(item, 48)} — ${data.client_name || "Instagram Report"}`;
 
-      const data = await res.json();
+      root.innerHTML = `
+        <header>
+          <div>
+            <div class="client">${escapeHtml(data.client_name)}</div>
+            <h1>${escapeHtml(data.report_title)}</h1>
+            <div class="meta">${escapeHtml(data.creator_handle)} · Updated ${escapeHtml(synced)}</div>
+          </div>
+        </header>
+
+        <nav class="post-nav-bar" aria-label="Post navigation">
+          <div class="nav-group">
+            <a class="nav-btn" href="${allUrl}" data-nav-post="">← All Posts</a>
+            <button type="button" id="copy-post-link" class="nav-btn">Copy Direct Link</button>
+          </div>
+          <div class="nav-group">
+            <a class="nav-btn ${prevItem ? "" : "disabled"}" href="${prevUrl}" data-nav-post="${prevItem ? escapeHtml(prevItem.media_id) : ""}">← Previous</a>
+            <span class="pos-label">Post ${postIndex + 1} of ${items.length}</span>
+            <a class="nav-btn ${nextItem ? "" : "disabled"}" href="${nextUrl}" data-nav-post="${nextItem ? escapeHtml(nextItem.media_id) : ""}">Next →</a>
+          </div>
+        </nav>
+
+        <section class="detail-layout">
+          <div class="detail-media">
+            <div class="media-box">
+              <span class="badge">${escapeHtml(item.media_product_type || item.media_type)}</span>
+              ${renderMediaPreview(item)}
+            </div>
+            <div class="detail-media-foot">
+              <span>${escapeHtml(item.published_date || "")}</span>
+              <a class="link-open" href="${escapeHtml(item.permalink)}" target="_blank" rel="noopener noreferrer">Open on Instagram ↗</a>
+            </div>
+          </div>
+
+          <div class="detail-info">
+            ${item.campaign ? `<h2 class="detail-title">${escapeHtml(item.campaign)}</h2>` : ""}
+            <div class="detail-caption">${item.caption ? escapeHtml(item.caption) : "<span style='color:var(--muted)'>No caption</span>"}</div>
+            ${metricsHtml}
+            ${renderHighlights(data, item)}
+          </div>
+        </section>
+
+        <div class="adj-grid">
+          ${prevItem ? `
+            <a class="adj-card" href="${prevUrl}" data-nav-post="${escapeHtml(prevItem.media_id)}">
+              <span class="adj-dir">← Previous Post</span>
+              <span class="adj-title">${escapeHtml(shortLabel(prevItem, 56))}</span>
+              <span class="adj-date">${escapeHtml(prevItem.published_date || "")} · ${escapeHtml(prevItem.media_product_type || prevItem.media_type)}</span>
+            </a>` : `<div class="adj-card empty-slot"><span class="adj-dir">← Previous Post</span><span class="adj-title">First post in list</span></div>`}
+
+          ${nextItem ? `
+            <a class="adj-card right" href="${nextUrl}" data-nav-post="${escapeHtml(nextItem.media_id)}">
+              <span class="adj-dir">Next Post →</span>
+              <span class="adj-title">${escapeHtml(shortLabel(nextItem, 56))}</span>
+              <span class="adj-date">${escapeHtml(nextItem.published_date || "")} · ${escapeHtml(nextItem.media_product_type || nextItem.media_type)}</span>
+            </a>` : `<div class="adj-card right empty-slot"><span class="adj-dir">Next Post →</span><span class="adj-title">Last post in list</span></div>`}
+        </div>`;
+
+      const copyBtn = document.getElementById("copy-post-link");
+      if (copyBtn) {
+        copyBtn.addEventListener("click", async () => {
+          try {
+            await navigator.clipboard.writeText(window.location.href);
+            copyBtn.textContent = "Copied!";
+            setTimeout(() => { copyBtn.textContent = "Copy Direct Link"; }, 1800);
+          } catch (_) {
+            copyBtn.textContent = "Copy failed";
+          }
+        });
+      }
+    }
+
+    function renderOverview(root, key, data) {
       document.title = data.report_title || data.client_name || "Instagram Report";
 
       let summaryHtml = "";
@@ -528,47 +837,38 @@
       }
 
       const cardsHtml = data.items.map(item => {
-        const isVideo = item.media_type === "VIDEO" && item.media_url;
-        const preview = isVideo
-          ? `<video src="${item.media_url}" poster="${item.thumbnail_url || ""}" controls playsinline preload="metadata"></video>`
-          : `<img src="${item.thumbnail_url || item.media_url || ""}" alt="Instagram media" loading="lazy" />`;
-
+        const postUrl = buildUrl(key, item.media_id);
         let metricsHtml = "";
         if (data.show_metrics && item.metrics) {
           const entries = Object.entries(item.metrics);
           if (entries.length) {
             metricsHtml = `<div class="metrics">${entries.map(([k, v]) => `
               <div class="m-item">
-                <div class="m-k">${METRIC_LABELS[k] || k}</div>
+                <div class="m-k">${escapeHtml(METRIC_LABELS[k] || k)}</div>
                 <div class="m-v">${fmtVal(k, v)}</div>
               </div>`).join("")}</div>`;
           }
         }
 
-        let highlightsHtml = "";
-        if (data.show_metrics && item.app_highlights) {
-          const pills = Object.entries(item.app_highlights);
-          if (pills.length) {
-            highlightsHtml = `<div class="highlights">${pills.map(([k, v]) =>
-              `<span class="pill">${HIGHLIGHT_LABELS[k] || k}: <strong>${fmtVal(k, v)}</strong></span>`
-            ).join("")}</div>`;
-          }
-        }
-
         return `
           <article class="card">
-            <div class="media-box">
-              <span class="badge">${item.media_product_type || item.media_type}</span>
-              ${preview}
-            </div>
+            <a class="card-link-wrap" href="${postUrl}" data-nav-post="${escapeHtml(item.media_id)}">
+              <div class="media-box">
+                <span class="badge">${escapeHtml(item.media_product_type || item.media_type)}</span>
+                ${renderMediaPreview(item)}
+              </div>
+            </a>
             <div class="body">
-              ${item.campaign ? `<div class="campaign-title">${item.campaign}</div>` : ""}
-              ${item.caption ? `<div class="caption">${item.caption}</div>` : ""}
+              ${item.campaign ? `<a class="card-link-wrap" href="${postUrl}" data-nav-post="${escapeHtml(item.media_id)}"><div class="campaign-title">${escapeHtml(item.campaign)}</div></a>` : ""}
+              ${item.caption ? `<div class="caption">${escapeHtml(item.caption)}</div>` : ""}
               ${metricsHtml}
-              ${highlightsHtml}
+              ${renderHighlights(data, item)}
               <div class="footer-link">
-                <span>${item.published_date || ""}</span>
-                <a href="${item.permalink}" target="_blank" rel="noopener noreferrer">Open on Instagram ↗</a>
+                <span>${escapeHtml(item.published_date || "")}</span>
+                <div class="footer-actions">
+                  <a class="link-open" href="${postUrl}" data-nav-post="${escapeHtml(item.media_id)}">Details →</a>
+                  <a class="link-ig" href="${escapeHtml(item.permalink)}" target="_blank" rel="noopener noreferrer">IG ↗</a>
+                </div>
               </div>
             </div>
           </article>`;
@@ -578,9 +878,9 @@
       root.innerHTML = `
         <header>
           <div>
-            <div class="client">${data.client_name}</div>
-            <h1>${data.report_title}</h1>
-            <div class="meta">${data.creator_handle} · Updated ${synced}</div>
+            <div class="client">${escapeHtml(data.client_name)}</div>
+            <h1>${escapeHtml(data.report_title)}</h1>
+            <div class="meta">${escapeHtml(data.creator_handle)} · Updated ${escapeHtml(synced)}</div>
           </div>
         </header>
         ${summaryHtml}
@@ -590,6 +890,87 @@
       if (data.show_metrics && data.items.length) {
         setupTimelineChart(data.items);
       }
+    }
+
+    function bindInternalLinks(root) {
+      root.querySelectorAll("[data-nav-post]").forEach(el => {
+        el.addEventListener("click", evt => {
+          if (evt.metaKey || evt.ctrlKey || evt.shiftKey || evt.altKey || evt.button !== 0) return;
+          evt.preventDefault();
+          const targetId = el.getAttribute("data-nav-post") || null;
+          navigateToPost(targetId, true);
+        });
+      });
+    }
+
+    function renderApp() {
+      const root = document.getElementById("app");
+      const { key, data, postId } = appState;
+      if (!data) return;
+
+      if (postId) {
+        const idx = data.items.findIndex(it => it.media_id === postId);
+        if (idx !== -1) {
+          renderSinglePost(root, key, data, idx);
+          bindInternalLinks(root);
+          return;
+        }
+      }
+
+      renderOverview(root, key, data);
+      bindInternalLinks(root);
+    }
+
+    window.addEventListener("popstate", () => {
+      const params = new URLSearchParams(window.location.search);
+      appState.postId = params.get("post");
+      renderApp();
+    });
+
+    window.addEventListener("keydown", evt => {
+      if (!appState.data || !appState.postId) return;
+      if (evt.metaKey || evt.ctrlKey || evt.altKey) return;
+      const tag = (evt.target && evt.target.tagName) || "";
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+
+      const idx = appState.data.items.findIndex(it => it.media_id === appState.postId);
+      if (idx === -1) return;
+
+      if (evt.key === "ArrowLeft" && idx > 0) {
+        evt.preventDefault();
+        navigateToPost(appState.data.items[idx - 1].media_id, true);
+      } else if (evt.key === "ArrowRight" && idx < appState.data.items.length - 1) {
+        evt.preventDefault();
+        navigateToPost(appState.data.items[idx + 1].media_id, true);
+      } else if (evt.key === "Escape") {
+        evt.preventDefault();
+        navigateToPost(null, true);
+      }
+    });
+
+    async function init() {
+      const root = document.getElementById("app");
+      const params = new URLSearchParams(window.location.search);
+      const key = params.get("key");
+      const postId = params.get("post");
+
+      if (!key || !/^[a-zA-Z0-9_-]+$/.test(key)) {
+        root.innerHTML = `<div class="empty"><h2>Access Key Required</h2><p>Open this page using your private report link.</p></div>`;
+        return;
+      }
+
+      const res = await fetch(`./data/shares/${encodeURIComponent(key)}.json`);
+      if (!res.ok) {
+        root.innerHTML = `<div class="empty"><h2>Report Not Found</h2><p>This link is invalid or has expired.</p></div>`;
+        return;
+      }
+
+      appState = {
+        key,
+        data: await res.json(),
+        postId
+      };
+      renderApp();
     }
 
     init();
