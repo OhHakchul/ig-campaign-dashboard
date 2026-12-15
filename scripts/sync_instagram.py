@@ -29,23 +29,9 @@ def fetch_profile() -> dict:
     return api_get(f"{BASE}/{USER_ID}?fields={fields}")
 
 
-def fetch_all_media() -> list[dict]:
-    fields = (
-        "id,caption,media_type,media_product_type,media_url,"
-        "thumbnail_url,permalink,timestamp,like_count,comments_count"
-    )
-    url = f"{BASE}/{USER_ID}/media?fields={fields}&limit=50"
-    items = []
-    while url:
-        payload = api_get(url)
-        items.extend(payload.get("data", []))
-        url = payload.get("paging", {}).get("next")
-    return items
-
-
-def fetch_insights(media: dict) -> dict:
+def fetch_single_insights(media: dict, include_skip_rate: bool = True) -> dict:
     metrics = "views,reach,likes,comments,shares,saved"
-    if media.get("media_product_type") == "REELS":
+    if include_skip_rate and media.get("media_product_type") == "REELS":
         metrics += ",reels_skip_rate"
 
     url = f"{BASE}/{media['id']}/insights?metric={urllib.parse.quote(metrics)}"
@@ -59,6 +45,68 @@ def fetch_insights(media: dict) -> dict:
     except urllib.error.HTTPError as err:
         print(f"Skipping insights for {media['id']}: HTTP {err.code}")
         return {}
+
+
+def fetch_reel_skip_rate(media_id: str) -> float | None:
+    url = f"{BASE}/{media_id}/insights?metric=reels_skip_rate"
+    try:
+        raw = api_get(url).get("data", [])
+        for entry in raw:
+            if entry.get("name") == "reels_skip_rate" and entry.get("values"):
+                return entry["values"][0]["value"]
+    except urllib.error.HTTPError:
+        pass
+    return None
+
+
+def fetch_all_media(refresh_skip_rate: bool, skip_cache: dict) -> list[dict]:
+    base_fields = (
+        "id,caption,media_type,media_product_type,media_url,"
+        "thumbnail_url,permalink,timestamp,like_count,comments_count"
+    )
+    nested_fields = f"{base_fields},insights.metric(views,reach,likes,comments,shares,saved)"
+
+    try:
+        url = (
+            f"{BASE}/{USER_ID}/media?"
+            f"fields={urllib.parse.quote(nested_fields, safe=',(){}.')}&limit=50"
+        )
+        items = []
+        while url:
+            payload = api_get(url)
+            items.extend(payload.get("data", []))
+            url = payload.get("paging", {}).get("next")
+
+        for item in items:
+            raw_insights = item.pop("insights", {}).get("data", [])
+            parsed = {
+                entry["name"]: entry["values"][0]["value"]
+                for entry in raw_insights
+                if entry.get("values")
+            }
+            if item.get("media_product_type") == "REELS":
+                mid = item["id"]
+                if refresh_skip_rate or mid not in skip_cache:
+                    rate = fetch_reel_skip_rate(mid)
+                    if rate is not None:
+                        skip_cache[mid] = rate
+                if mid in skip_cache:
+                    parsed["reels_skip_rate"] = skip_cache[mid]
+            item["insights"] = parsed
+
+        return items
+
+    except urllib.error.HTTPError as err:
+        print(f"Nested insights unavailable (HTTP {err.code}), falling back to per-item fetch")
+        url = f"{BASE}/{USER_ID}/media?fields={base_fields}&limit=50"
+        items = []
+        while url:
+            payload = api_get(url)
+            items.extend(payload.get("data", []))
+            url = payload.get("paging", {}).get("next")
+        for item in items:
+            item["insights"] = fetch_single_insights(item, include_skip_rate=True)
+        return items
 
 
 def parse_kst_datetime(raw_ts: str) -> tuple[str, str]:
@@ -87,11 +135,9 @@ def update_post_snapshots(
 ) -> list[dict]:
     post_hist = snapshots.setdefault(media_id, {})
 
-    # Anchor Day 0 (publishing date) at 0 if the post was published before today
     if pub_date and pub_date < today_str and pub_date not in post_hist:
         post_hist[pub_date] = {k: 0 for k in SNAPSHOT_METRICS}
 
-    # Save today's live metrics (for posts published today, this overwrites Day 0 with live stats)
     post_hist[today_str] = {
         k: int(metrics[k]) for k in SNAPSHOT_METRICS if metrics.get(k) is not None
     }
@@ -182,11 +228,11 @@ def main() -> None:
 
     snap_path = Path("history/snapshots.json")
     snapshots = load_snapshots(snap_path)
+    skip_cache = snapshots.pop("_skip_rates", {})
 
+    refresh_skip_rate = (now_kst.minute % 15 == 0)
     profile = fetch_profile()
-    all_media = fetch_all_media()
-    for item in all_media:
-        item["insights"] = fetch_insights(item)
+    all_media = fetch_all_media(refresh_skip_rate=refresh_skip_rate, skip_cache=skip_cache)
 
     media_by_id = {item["id"]: item for item in all_media}
 
@@ -240,6 +286,7 @@ def main() -> None:
             encoding="utf-8",
         )
 
+    snapshots["_skip_rates"] = skip_cache
     snap_path.parent.mkdir(parents=True, exist_ok=True)
     snap_path.write_text(
         json.dumps(snapshots, ensure_ascii=False, indent=2, sort_keys=True),
