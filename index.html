@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
   <title>Instagram Performance & Portfolio</title>
   <style>
     :root {
@@ -12,6 +13,10 @@
       --text: #f3f4f6;
       --muted: #9ca3af;
       --accent: #facc15;
+      --c-views: #facc15;
+      --c-reach: #38bdf8;
+      --c-likes: #f472b6;
+      --c-saves: #34d399;
     }
     * { box-sizing: border-box; }
     body {
@@ -39,7 +44,7 @@
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
       gap: 12px;
-      margin-bottom: 28px;
+      margin-bottom: 24px;
     }
     .stat-box {
       background: var(--card);
@@ -49,6 +54,88 @@
     }
     .stat-label { color: var(--muted); font-size: 0.78rem; }
     .stat-val { font-size: 1.35rem; font-weight: 700; margin-top: 2px; }
+
+    /* Interactive Timeline Chart */
+    .chart-panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 20px 16px;
+      margin-bottom: 28px;
+    }
+    .chart-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .chart-title { font-size: 1rem; font-weight: 700; }
+    .chart-sub { font-size: 0.8rem; color: var(--muted); }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .series-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: #12151b;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.15s, border-color 0.15s;
+    }
+    .series-btn.off { opacity: 0.42; }
+    .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+    .mode-select {
+      background: #12151b;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+    .chart-stage {
+      position: relative;
+      width: 100%;
+      overflow: hidden;
+    }
+    .chart-stage svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      touch-action: pan-y;
+    }
+    .tooltip {
+      position: absolute;
+      top: 8px;
+      left: 12px;
+      background: rgba(15, 17, 21, 0.94);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.8rem;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.12s;
+      max-width: 280px;
+      z-index: 5;
+    }
+    .tooltip.visible { opacity: 1; }
+    .tt-date { color: var(--muted); font-size: 0.74rem; }
+    .tt-name { font-weight: 700; margin: 2px 0 6px; color: var(--text); }
+    .tt-row { display: flex; justify-content: space-between; gap: 14px; }
+
+    /* Media Grid */
     .grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
@@ -109,11 +196,7 @@
     .m-item { background: #12151b; border-radius: 8px; padding: 8px; }
     .m-k { font-size: 0.7rem; color: var(--muted); }
     .m-v { font-size: 0.95rem; font-weight: 700; }
-    .highlights {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
+    .highlights { display: flex; flex-wrap: wrap; gap: 6px; }
     .pill {
       font-size: 0.74rem;
       background: #202531;
@@ -148,7 +231,7 @@
   <script>
     const METRIC_LABELS = {
       views: "Views",
-      reach: "Reach",
+      reach: "Viewers (Reach)",
       skip_rate_pct: "3s Skip Rate",
       avg_watch_sec: "Avg Watch",
       likes: "Likes",
@@ -168,11 +251,238 @@
       top_country: "Top Country"
     };
 
+    const SERIES_CONFIG = [
+      { key: "views", label: "Views", color: "#facc15", axis: "left", defaultOn: true },
+      { key: "reach", label: "Viewers (Reach)", color: "#38bdf8", axis: "left", defaultOn: true },
+      { key: "likes", label: "Likes", color: "#f472b6", axis: "right", defaultOn: true },
+      { key: "saves", label: "Saves", color: "#34d399", axis: "right", defaultOn: false }
+    ];
+
     function fmtVal(key, val) {
       if (key.endsWith("_pct")) return `${val}%`;
       if (key.endsWith("_sec")) return `${val}s`;
       if (typeof val === "number") return val.toLocaleString();
       return val;
+    }
+
+    function shortLabel(item) {
+      if (item.campaign) return item.campaign.slice(0, 34);
+      const firstLine = (item.caption || "").split("\n").find(Boolean) || item.media_id;
+      return firstLine.slice(0, 34);
+    }
+
+    function setupTimelineChart(items) {
+      const container = document.getElementById("timeline-mount");
+      if (!container) return;
+
+      const state = {
+        active: new Set(SERIES_CONFIG.filter(s => s.defaultOn).map(s => s.key)),
+        dualAxis: true,
+        filter: "ALL",
+        hoverIdx: null
+      };
+
+      function getPoints() {
+        const filtered = items.filter(it => {
+          if (state.filter === "REELS") return it.media_product_type === "REELS";
+          if (state.filter === "FEED") return it.media_product_type !== "REELS";
+          return true;
+        });
+        return [...filtered].reverse();
+      }
+
+      function renderChart() {
+        const pts = getPoints();
+        const visibleSeries = SERIES_CONFIG.filter(s => state.active.has(s.key));
+
+        const W = 1040;
+        const H = 310;
+        const pad = { top: 24, right: state.dualAxis ? 62 : 24, bottom: 44, left: 62 };
+        const plotW = W - pad.left - pad.right;
+        const plotH = H - pad.top - pad.bottom;
+
+        const leftSeries = state.dualAxis
+          ? visibleSeries.filter(s => s.axis === "left")
+          : visibleSeries;
+        const rightSeries = state.dualAxis
+          ? visibleSeries.filter(s => s.axis === "right")
+          : [];
+
+        function calcMax(seriesList) {
+          let max = 0;
+          for (const it of pts) {
+            const m = it.metrics || {};
+            for (const s of seriesList) {
+              const v = Number(m[s.key] || 0);
+              if (v > max) max = v;
+            }
+          }
+          return max > 0 ? Math.ceil(max * 1.12) : 10;
+        }
+
+        const maxLeft = calcMax(leftSeries.length ? leftSeries : visibleSeries);
+        const maxRight = calcMax(rightSeries);
+
+        const xAt = idx => {
+          if (pts.length <= 1) return pad.left + plotW / 2;
+          return pad.left + (idx / (pts.length - 1)) * plotW;
+        };
+
+        const yAt = (val, axis) => {
+          const max = (state.dualAxis && axis === "right") ? maxRight : maxLeft;
+          const ratio = Math.min(1, Math.max(0, Number(val || 0) / max));
+          return pad.top + plotH - ratio * plotH;
+        };
+
+        let gridSvg = "";
+        const ticks = 4;
+        for (let i = 0; i <= ticks; i++) {
+          const y = pad.top + (plotH / ticks) * i;
+          const leftVal = Math.round(maxLeft * (1 - i / ticks)).toLocaleString();
+          gridSvg += `<line x1="${pad.left}" y1="${y}" x2="${W - pad.right}" y2="${y}" stroke="#262b36" stroke-dasharray="3 3" />`;
+          gridSvg += `<text x="${pad.left - 8}" y="${y + 4}" text-anchor="end" fill="#9ca3af" font-size="11">${leftVal}</text>`;
+          if (state.dualAxis && rightSeries.length) {
+            const rightVal = Math.round(maxRight * (1 - i / ticks)).toLocaleString();
+            gridSvg += `<text x="${W - pad.right + 8}" y="${y + 4}" text-anchor="start" fill="#f472b6" font-size="11">${rightVal}</text>`;
+          }
+        }
+
+        let xLabelsSvg = "";
+        const step = Math.max(1, Math.ceil(pts.length / 7));
+        pts.forEach((it, idx) => {
+          if (idx % step === 0 || idx === pts.length - 1) {
+            const x = xAt(idx);
+            xLabelsSvg += `<text x="${x}" y="${H - 14}" text-anchor="middle" fill="#9ca3af" font-size="11">${(it.published_date || "").slice(5)}</text>`;
+          }
+        });
+
+        let linesSvg = "";
+        if (pts.length) {
+          for (const s of visibleSeries) {
+            const coords = pts.map((it, idx) => {
+              const val = (it.metrics || {})[s.key] || 0;
+              return `${xAt(idx).toFixed(1)},${yAt(val, s.axis).toFixed(1)}`;
+            });
+            if (pts.length > 1) {
+              linesSvg += `<polyline fill="none" stroke="${s.color}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" points="${coords.join(" ")}" />`;
+            }
+            pts.forEach((it, idx) => {
+              const val = (it.metrics || {})[s.key] || 0;
+              const cx = xAt(idx).toFixed(1);
+              const cy = yAt(val, s.axis).toFixed(1);
+              const r = state.hoverIdx === idx ? 5.5 : 3.5;
+              linesSvg += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${s.color}" stroke="#0f1115" stroke-width="1.5" />`;
+            });
+          }
+        }
+
+        let hoverLineSvg = "";
+        if (state.hoverIdx !== null && pts[state.hoverIdx]) {
+          const hx = xAt(state.hoverIdx);
+          hoverLineSvg = `<line x1="${hx}" y1="${pad.top}" x2="${hx}" y2="${pad.top + plotH}" stroke="#6b7280" stroke-width="1" stroke-dasharray="4 3" />`;
+        }
+
+        const stage = container.querySelector(".chart-stage");
+        stage.innerHTML = `
+          <div id="chart-tooltip" class="tooltip"></div>
+          <svg id="timeline-svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">
+            ${gridSvg}
+            ${xLabelsSvg}
+            ${hoverLineSvg}
+            ${linesSvg}
+          </svg>`;
+
+        const tooltip = document.getElementById("chart-tooltip");
+        if (state.hoverIdx !== null && pts[state.hoverIdx]) {
+          const item = pts[state.hoverIdx];
+          const m = item.metrics || {};
+          const rows = visibleSeries.map(s => `
+            <div class="tt-row">
+              <span style="color:${s.color}">● ${s.label}</span>
+              <strong>${Number(m[s.key] || 0).toLocaleString()}</strong>
+            </div>`).join("");
+          tooltip.innerHTML = `
+            <div class="tt-date">${item.published_date || ""} · ${item.media_product_type || item.media_type}</div>
+            <div class="tt-name">${shortLabel(item)}</div>
+            ${rows || `<div class="tt-date">Enable at least one metric above</div>`}`;
+          tooltip.classList.add("visible");
+          const xPct = pts.length > 1 ? state.hoverIdx / (pts.length - 1) : 0.5;
+          tooltip.style.left = xPct > 0.62 ? "auto" : "16px";
+          tooltip.style.right = xPct > 0.62 ? "16px" : "auto";
+        }
+
+        const svg = document.getElementById("timeline-svg");
+        const handlePointer = evt => {
+          if (!pts.length) return;
+          const rect = svg.getBoundingClientRect();
+          const relX = ((evt.clientX - rect.left) / rect.width) * W;
+          const clamped = Math.max(pad.left, Math.min(W - pad.right, relX));
+          const ratio = pts.length > 1 ? (clamped - pad.left) / plotW : 0;
+          const nextIdx = Math.round(ratio * (pts.length - 1));
+          if (nextIdx !== state.hoverIdx) {
+            state.hoverIdx = nextIdx;
+            renderChart();
+          }
+        };
+
+        svg.addEventListener("mousemove", handlePointer);
+        svg.addEventListener("touchstart", e => handlePointer(e.touches[0]), { passive: true });
+        svg.addEventListener("mouseleave", () => {
+          state.hoverIdx = null;
+          renderChart();
+        });
+      }
+
+      container.innerHTML = `
+        <div class="chart-top">
+          <div>
+            <div class="chart-title">Performance Timeline</div>
+            <div class="chart-sub">Chronological performance across posts — click pills to show or hide lines</div>
+          </div>
+          <div class="controls">
+            ${SERIES_CONFIG.map(s => `
+              <button type="button" class="series-btn ${s.defaultOn ? "" : "off"}" data-series="${s.key}">
+                <span class="dot" style="background:${s.color}"></span>${s.label}
+              </button>`).join("")}
+            <select id="filter-type" class="mode-select" aria-label="Filter format">
+              <option value="ALL">All Formats</option>
+              <option value="REELS">Reels Only</option>
+              <option value="FEED">Feed & Carousels</option>
+            </select>
+            <select id="scale-mode" class="mode-select" aria-label="Axis scale">
+              <option value="dual">Dual Axis (Recommended)</option>
+              <option value="single">Single Shared Axis</option>
+            </select>
+          </div>
+        </div>
+        <div class="chart-stage"></div>`;
+
+      container.querySelectorAll("[data-series]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const k = btn.getAttribute("data-series");
+          if (state.active.has(k)) {
+            state.active.delete(k);
+            btn.classList.add("off");
+          } else {
+            state.active.add(k);
+            btn.classList.remove("off");
+          }
+          renderChart();
+        });
+      });
+
+      document.getElementById("filter-type").addEventListener("change", e => {
+        state.filter = e.target.value;
+        state.hoverIdx = null;
+        renderChart();
+      });
+
+      document.getElementById("scale-mode").addEventListener("change", e => {
+        state.dualAxis = e.target.value === "dual";
+        renderChart();
+      });
+
+      renderChart();
     }
 
     async function init() {
@@ -193,6 +503,7 @@
       document.title = data.report_title || data.client_name || "Instagram Report";
 
       let summaryHtml = "";
+      let chartShellHtml = "";
       if (data.show_metrics && data.items.length) {
         const totals = data.items.reduce((acc, it) => {
           const m = it.metrics || {};
@@ -208,10 +519,12 @@
           <section class="summary">
             <div class="stat-box"><div class="stat-label">Items</div><div class="stat-val">${data.items.length}</div></div>
             <div class="stat-box"><div class="stat-label">Total Views</div><div class="stat-val">${totals.views.toLocaleString()}</div></div>
-            <div class="stat-box"><div class="stat-label">Total Reach</div><div class="stat-val">${totals.reach.toLocaleString()}</div></div>
+            <div class="stat-box"><div class="stat-label">Total Viewers (Reach)</div><div class="stat-val">${totals.reach.toLocaleString()}</div></div>
             <div class="stat-box"><div class="stat-label">Likes</div><div class="stat-val">${totals.likes.toLocaleString()}</div></div>
             <div class="stat-box"><div class="stat-label">Saves & Shares</div><div class="stat-val">${(totals.saves + totals.shares).toLocaleString()}</div></div>
           </section>`;
+
+        chartShellHtml = `<section id="timeline-mount" class="chart-panel"></section>`;
       }
 
       const cardsHtml = data.items.map(item => {
@@ -255,7 +568,7 @@
               ${highlightsHtml}
               <div class="footer-link">
                 <span>${item.published_date || ""}</span>
-                <a href="${item.permalink}" target="_blank" rel="noopener">Open on Instagram ↗</a>
+                <a href="${item.permalink}" target="_blank" rel="noopener noreferrer">Open on Instagram ↗</a>
               </div>
             </div>
           </article>`;
@@ -271,7 +584,12 @@
           </div>
         </header>
         ${summaryHtml}
+        ${chartShellHtml}
         <section class="grid">${cardsHtml}</section>`;
+
+      if (data.show_metrics && data.items.length) {
+        setupTimelineChart(data.items);
+      }
     }
 
     init();
