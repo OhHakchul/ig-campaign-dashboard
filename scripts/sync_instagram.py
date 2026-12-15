@@ -1,5 +1,6 @@
 import json
 import os
+import secrets
 import shutil
 from datetime import datetime
 from pathlib import Path
@@ -126,6 +127,18 @@ def load_snapshots(path: Path) -> dict:
         return {}
 
 
+def get_or_create_share_key(share_keys: dict, media_id: str) -> str:
+    existing = share_keys.get(media_id)
+    if existing:
+        return existing
+    used = set(share_keys.values())
+    while True:
+        candidate = f"s-{secrets.token_hex(6)}"
+        if candidate not in used:
+            share_keys[media_id] = candidate
+            return candidate
+
+
 def update_post_snapshots(
     snapshots: dict,
     media_id: str,
@@ -171,6 +184,7 @@ def build_item(
     show_audience: bool,
     snapshots: dict,
     today_str: str,
+    share_key: str | None = None,
 ) -> dict:
     live = live or {}
     fallback = manual.get("fallback_metrics", {})
@@ -212,6 +226,9 @@ def build_item(
         "published_time": kst_time,
     }
 
+    if share_key:
+        entry["share_key"] = share_key
+
     if show_metrics:
         entry["metrics"] = metrics
         entry["timeline"] = timeline
@@ -229,12 +246,24 @@ def main() -> None:
     snap_path = Path("history/snapshots.json")
     snapshots = load_snapshots(snap_path)
     skip_cache = snapshots.pop("_skip_rates", {})
+    share_keys = snapshots.pop("_share_keys", {})
 
     refresh_skip_rate = (now_kst.minute % 15 == 0)
     profile = fetch_profile()
     all_media = fetch_all_media(refresh_skip_rate=refresh_skip_rate, skip_cache=skip_cache)
 
     media_by_id = {item["id"]: item for item in all_media}
+
+    # Collect manual overrides per media_id across configs
+    merged_manual: dict[str, dict] = {}
+    default_handle = "@hakchuloh"
+    for cfg in CAMPAIGNS.values():
+        if cfg.get("creator_handle"):
+            default_handle = cfg["creator_handle"]
+        for r in cfg.get("reels", []):
+            mid = r.get("media_id")
+            if mid:
+                merged_manual.setdefault(mid, {}).update(r)
 
     dist = Path("dist")
     if dist.exists():
@@ -245,30 +274,95 @@ def main() -> None:
     shutil.copy2("index.html", dist / "index.html")
     (dist / ".nojekyll").write_text("", encoding="utf-8")
 
+    # 1. Generate a standalone single-post JSON file for every post using its unique share key
+    all_known_ids = list(dict.fromkeys([m["id"] for m in all_media] + list(merged_manual.keys())))
+    for mid in all_known_ids:
+        if not mid:
+            continue
+        post_key = get_or_create_share_key(share_keys, mid)
+        manual = merged_manual.get(mid, {})
+        live = media_by_id.get(mid)
+
+        share_show_metrics = bool(manual.get("share_show_metrics", True))
+        share_show_audience = bool(manual.get("share_show_audience", False))
+
+        single_item = build_item(
+            live=live,
+            manual=manual,
+            show_metrics=share_show_metrics,
+            show_audience=share_show_audience,
+            snapshots=snapshots,
+            today_str=today_str,
+            share_key=None,
+        )
+
+        single_bundle = {
+            "client_name": manual.get("campaign") or "Campaign Performance",
+            "report_title": manual.get("campaign") or "Post Performance Report",
+            "creator_handle": default_handle,
+            "is_single_post": True,
+            "show_metrics": share_show_metrics,
+            "show_audience": share_show_audience,
+            "synced_at": synced_at,
+            "profile": {
+                "username": profile.get("username", "hakchuloh"),
+                "profile_picture_url": profile.get("profile_picture_url"),
+                "followers_count": None,
+                "media_count": None,
+            },
+            "items": [single_item],
+        }
+
+        (shares_dir / f"{post_key}.json").write_text(
+            json.dumps(single_bundle, ensure_ascii=False, indent=2),
+            encoding="utf-8",
+        )
+
+    # 2. Generate configured campaign / admin bundles
     for slug, cfg in CAMPAIGNS.items():
+        is_admin_all = bool(cfg.get("include_all", False))
         show_metrics = bool(cfg.get("show_metrics", True))
         show_audience = bool(cfg.get("show_audience", False))
         manual_by_id = {r["media_id"]: r for r in cfg.get("reels", []) if r.get("media_id")}
 
         items = []
-        if cfg.get("include_all"):
+        if is_admin_all:
             for live in all_media:
-                manual = manual_by_id.get(live["id"], {})
+                mid = live["id"]
+                manual = manual_by_id.get(mid, {})
+                post_key = get_or_create_share_key(share_keys, mid)
                 items.append(
-                    build_item(live, manual, show_metrics, show_audience, snapshots, today_str)
+                    build_item(
+                        live,
+                        manual,
+                        show_metrics,
+                        show_audience,
+                        snapshots,
+                        today_str,
+                        share_key=post_key,
+                    )
                 )
         else:
             for manual in cfg.get("reels", []):
                 mid = manual.get("media_id")
                 live = media_by_id.get(mid)
                 items.append(
-                    build_item(live, manual, show_metrics, show_audience, snapshots, today_str)
+                    build_item(
+                        live,
+                        manual,
+                        show_metrics,
+                        show_audience,
+                        snapshots,
+                        today_str,
+                        share_key=None,
+                    )
                 )
 
         bundle = {
             "client_name": cfg.get("client_name", ""),
             "report_title": cfg.get("report_title", ""),
-            "creator_handle": cfg.get("creator_handle", "@hakchuloh"),
+            "creator_handle": cfg.get("creator_handle", default_handle),
+            "is_single_post": False,
             "show_metrics": show_metrics,
             "show_audience": show_audience,
             "synced_at": synced_at,
@@ -287,6 +381,7 @@ def main() -> None:
         )
 
     snapshots["_skip_rates"] = skip_cache
+    snapshots["_share_keys"] = share_keys
     snap_path.parent.mkdir(parents=True, exist_ok=True)
     snap_path.write_text(
         json.dumps(snapshots, ensure_ascii=False, indent=2, sort_keys=True),
