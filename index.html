@@ -447,7 +447,7 @@
       return Math.max(0, Math.round((d1 - d0) / 86400000));
     }
 
-    /* 1. PER-POST REAL SNAPSHOT TIMELINE (DAY 0 = PUBLISHING DATE) */
+    /* 1. PER-POST GROWTH TIMELINE: DAY 0 (0) -> TODAY -> DAILY POINTS */
     function setupPostTimelineChart(item) {
       const container = document.getElementById("post-timeline-mount");
       if (!container) return;
@@ -455,28 +455,20 @@
       const rawTimeline = Array.isArray(item.timeline) ? item.timeline : [];
       const mNow = item.metrics || {};
 
-      let baseSeries = rawTimeline
-        .map(pt => ({
-          date: pt.date || item.published_date || "",
-          day_num: pt.day_num ?? daysSincePublish(item.published_date, pt.date),
-          views: Number(pt.views || 0),
-          reach: Number(pt.reach || 0),
-          likes: Number(pt.likes || 0),
-          saves: Number(pt.saves || 0)
-        }))
-        .filter((pt, idx, arr) => {
-          // Filter out any legacy all-zero placeholder on past publishing dates
-          if (idx === 0 && arr.length > 1 && pt.day_num === 0 && pt.views === 0 && pt.reach === 0 && pt.likes === 0 && pt.saves === 0) {
-            return false;
-          }
-          return true;
-        });
+      let baseSeries = rawTimeline.map(pt => ({
+        date: pt.date || item.published_date || "",
+        day_num: pt.day_num ?? daysSincePublish(item.published_date, pt.date),
+        views: Number(pt.views || 0),
+        reach: Number(pt.reach || 0),
+        likes: Number(pt.likes || 0),
+        saves: Number(pt.saves || 0)
+      }));
 
       if (baseSeries.length === 0) {
-        const fallbackDate = new Date().toISOString().slice(0, 10);
+        const todayDate = new Date().toISOString().slice(0, 10);
         baseSeries = [{
-          date: fallbackDate,
-          day_num: daysSincePublish(item.published_date, fallbackDate),
+          date: todayDate,
+          day_num: daysSincePublish(item.published_date, todayDate),
           views: Number(mNow.views || 0),
           reach: Number(mNow.reach || 0),
           likes: Number(mNow.likes || 0),
@@ -484,18 +476,37 @@
         }];
       }
 
+      // Ensure Day 0 (published_date) starts at 0 if published before the first snapshot
+      const pubDate = item.published_date || baseSeries[0].date;
+      if (pubDate && baseSeries[0].date > pubDate) {
+        baseSeries.unshift({
+          date: pubDate,
+          day_num: 0,
+          views: 0,
+          reach: 0,
+          likes: 0,
+          saves: 0,
+          isAnchor: true
+        });
+      }
+
       const state = {
         active: new Set(SERIES_CONFIG.filter(s => s.defaultOn).map(s => s.key)),
         dualAxis: true,
         growthMode: "cumulative",
-        hoverIdx: baseSeries.length === 1 ? 0 : null
+        hoverIdx: null
       };
 
       function getPoints() {
-        if (state.growthMode === "cumulative" || baseSeries.length <= 1) return baseSeries;
-        return baseSeries.map((pt, idx) => {
-          if (idx === 0) return { ...pt };
-          const prev = baseSeries[idx - 1];
+        if (state.growthMode === "cumulative") return baseSeries;
+
+        // In Daily Gain mode, exclude the synthetic Day 0 anchor if it jumped across multiple days
+        const tracked = baseSeries[0]?.isAnchor ? baseSeries.slice(1) : baseSeries;
+        if (tracked.length <= 1) return tracked;
+
+        return tracked.map((pt, idx) => {
+          if (idx === 0) return { ...pt, isBaseline: true };
+          const prev = tracked[idx - 1];
           return {
             ...pt,
             views: Math.max(0, pt.views - prev.views),
@@ -527,7 +538,7 @@
               if (v > max) max = v;
             }
           }
-          return max > 0 ? Math.ceil(max * 1.15) : 10;
+          return max > 0 ? Math.ceil(max * 1.12) : 10;
         }
 
         const maxLeft = calcMax(leftSeries.length ? leftSeries : visibleSeries);
@@ -561,7 +572,8 @@
         pts.forEach((pt, idx) => {
           if (idx % step === 0 || idx === pts.length - 1) {
             const x = xAt(idx);
-            xLabelsSvg += `<text x="${x}" y="${H - 14}" text-anchor="middle" fill="#9ca3af" font-size="11">Day ${pt.day_num} (${escapeHtml(pt.date.slice(5))})</text>`;
+            const datePart = pt.date ? ` (${escapeHtml(pt.date.slice(5))})` : "";
+            xLabelsSvg += `<text x="${x}" y="${H - 14}" text-anchor="middle" fill="#9ca3af" font-size="11">Day ${pt.day_num}${datePart}</text>`;
           }
         });
 
@@ -575,9 +587,6 @@
             const cx = xAt(idx).toFixed(1);
             const cy = yAt(pt[s.key], s.axis).toFixed(1);
             const r = (pts.length === 1 || state.hoverIdx === idx) ? 5.5 : 3.8;
-            if (pts.length === 1) {
-              linesSvg += `<circle cx="${cx}" cy="${cy}" r="10" fill="${s.color}" fill-opacity="0.18" />`;
-            }
             linesSvg += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${s.color}" stroke="#0f1115" stroke-width="1.5" />`;
           });
         }
@@ -599,21 +608,22 @@
           </svg>`;
 
         const tooltip = document.getElementById("post-chart-tooltip");
-        const activeIdx = state.hoverIdx !== null ? state.hoverIdx : (pts.length === 1 ? 0 : null);
-        if (activeIdx !== null && pts[activeIdx]) {
-          const pt = pts[activeIdx];
-          const prefix = state.growthMode === "daily" && activeIdx > 0 ? "+" : "";
+        if (state.hoverIdx !== null && pts[state.hoverIdx]) {
+          const pt = pts[state.hoverIdx];
+          const isDailyGain = state.growthMode === "daily" && !pt.isBaseline;
+          const prefix = isDailyGain ? "+" : "";
+          const dayNote = pt.day_num === 0 ? "Day 0 (Published)" : `Day ${pt.day_num}`;
           const rows = visibleSeries.map(s => `
             <div class="tt-row">
               <span style="color:${s.color}">● ${s.label}</span>
               <strong>${prefix}${Number(pt[s.key] || 0).toLocaleString()}</strong>
             </div>`).join("");
           tooltip.innerHTML = `
-            <div class="tt-date">${escapeHtml(pt.date)} · Day ${pt.day_num} since publish</div>
-            <div class="tt-name">${state.growthMode === "daily" && pts.length > 1 ? "Daily Gain" : "Recorded Total"}</div>
+            <div class="tt-date">${escapeHtml(pt.date)} · ${escapeHtml(dayNote)}</div>
+            <div class="tt-name">${isDailyGain ? "Daily Gain" : (pt.isBaseline ? "Tracking Baseline" : "Cumulative Total")}</div>
             ${rows || `<div class="tt-date">Enable at least one metric above</div>`}`;
           tooltip.classList.add("visible");
-          const xPct = pts.length > 1 ? activeIdx / (pts.length - 1) : 0.2;
+          const xPct = pts.length > 1 ? state.hoverIdx / (pts.length - 1) : 0.2;
           tooltip.style.left = xPct > 0.62 ? "auto" : "16px";
           tooltip.style.right = xPct > 0.62 ? "16px" : "auto";
         }
@@ -640,20 +650,16 @@
           renderChart();
         }, { passive: true });
         svg.addEventListener("mouseleave", () => {
-          state.hoverIdx = pts.length === 1 ? 0 : null;
+          state.hoverIdx = null;
           renderChart();
         });
       }
 
-      const subtitleText = baseSeries.length === 1
-        ? `Published ${item.published_date || "—"} (Day 0) · 1 live snapshot recorded so far — daily points connect automatically`
-        : `Published ${item.published_date || "—"} (Day 0) · Click pills to show or hide metrics`;
-
       container.innerHTML = `
         <div class="chart-top">
           <div>
-            <div class="chart-title">Post Performance Timeline</div>
-            <div class="chart-sub">${escapeHtml(subtitleText)}</div>
+            <div class="chart-title">Post Performance Timeline (Day 0 → Today)</div>
+            <div class="chart-sub">Starts at 0 on ${escapeHtml(pubDate || "publish day")} and records daily snapshots automatically</div>
           </div>
           <div class="controls">
             ${SERIES_CONFIG.map(s => `
@@ -688,6 +694,7 @@
 
       document.getElementById("post-growth-mode").addEventListener("change", e => {
         state.growthMode = e.target.value;
+        state.hoverIdx = null;
         renderChart();
       });
 
@@ -1243,7 +1250,7 @@
         return;
       }
 
-      const res = await fetch(`./data/shares/${encodeURIComponent(key)}.json`);
+      const res = await fetch(`./data/shares/${encodeURIComponent(key)}.json?v=${Date.now()}`, { cache: "no-store" });
       if (!res.ok) {
         root.innerHTML = `<div class="empty"><h2>Report Not Found</h2><p>This link is invalid or has expired.</p></div>`;
         return;
