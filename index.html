@@ -439,7 +439,15 @@
       ).join("")}</div>`;
     }
 
-    /* 1. PER-POST DAY 0 -> TODAY GROWTH CHART */
+    function daysSincePublish(pubDate, snapDate) {
+      if (!pubDate || !snapDate) return 0;
+      const d0 = new Date(`${pubDate}T00:00:00Z`);
+      const d1 = new Date(`${snapDate}T00:00:00Z`);
+      if (Number.isNaN(d0.getTime()) || Number.isNaN(d1.getTime())) return 0;
+      return Math.max(0, Math.round((d1 - d0) / 86400000));
+    }
+
+    /* 1. PER-POST REAL SNAPSHOT TIMELINE (DAY 0 = PUBLISHING DATE) */
     function setupPostTimelineChart(item) {
       const container = document.getElementById("post-timeline-mount");
       if (!container) return;
@@ -447,19 +455,28 @@
       const rawTimeline = Array.isArray(item.timeline) ? item.timeline : [];
       const mNow = item.metrics || {};
 
-      let baseSeries = rawTimeline.map(pt => ({
-        date: pt.date || item.published_date || "",
-        day_num: pt.day_num ?? 0,
-        views: Number(pt.views || 0),
-        reach: Number(pt.reach || 0),
-        likes: Number(pt.likes || 0),
-        saves: Number(pt.saves || 0)
-      }));
+      let baseSeries = rawTimeline
+        .map(pt => ({
+          date: pt.date || item.published_date || "",
+          day_num: pt.day_num ?? daysSincePublish(item.published_date, pt.date),
+          views: Number(pt.views || 0),
+          reach: Number(pt.reach || 0),
+          likes: Number(pt.likes || 0),
+          saves: Number(pt.saves || 0)
+        }))
+        .filter((pt, idx, arr) => {
+          // Filter out any legacy all-zero placeholder on past publishing dates
+          if (idx === 0 && arr.length > 1 && pt.day_num === 0 && pt.views === 0 && pt.reach === 0 && pt.likes === 0 && pt.saves === 0) {
+            return false;
+          }
+          return true;
+        });
 
       if (baseSeries.length === 0) {
+        const fallbackDate = new Date().toISOString().slice(0, 10);
         baseSeries = [{
-          date: item.published_date || "Today",
-          day_num: 0,
+          date: fallbackDate,
+          day_num: daysSincePublish(item.published_date, fallbackDate),
           views: Number(mNow.views || 0),
           reach: Number(mNow.reach || 0),
           likes: Number(mNow.likes || 0),
@@ -467,23 +484,15 @@
         }];
       }
 
-      if (baseSeries.length === 1) {
-        const only = baseSeries[0];
-        baseSeries = [
-          { date: only.date, day_num: 0, views: 0, reach: 0, likes: 0, saves: 0, isOrigin: true },
-          { ...only, isCurrent: true }
-        ];
-      }
-
       const state = {
         active: new Set(SERIES_CONFIG.filter(s => s.defaultOn).map(s => s.key)),
         dualAxis: true,
         growthMode: "cumulative",
-        hoverIdx: null
+        hoverIdx: baseSeries.length === 1 ? 0 : null
       };
 
       function getPoints() {
-        if (state.growthMode === "cumulative") return baseSeries;
+        if (state.growthMode === "cumulative" || baseSeries.length <= 1) return baseSeries;
         return baseSeries.map((pt, idx) => {
           if (idx === 0) return { ...pt };
           const prev = baseSeries[idx - 1];
@@ -518,13 +527,17 @@
               if (v > max) max = v;
             }
           }
-          return max > 0 ? Math.ceil(max * 1.12) : 10;
+          return max > 0 ? Math.ceil(max * 1.15) : 10;
         }
 
         const maxLeft = calcMax(leftSeries.length ? leftSeries : visibleSeries);
         const maxRight = calcMax(rightSeries);
 
-        const xAt = idx => pad.left + (idx / Math.max(1, pts.length - 1)) * plotW;
+        const xAt = idx => {
+          if (pts.length <= 1) return pad.left + plotW / 2;
+          return pad.left + (idx / (pts.length - 1)) * plotW;
+        };
+
         const yAt = (val, axis) => {
           const max = (state.dualAxis && axis === "right") ? maxRight : maxLeft;
           const ratio = Math.min(1, Math.max(0, Number(val || 0) / max));
@@ -548,19 +561,23 @@
         pts.forEach((pt, idx) => {
           if (idx % step === 0 || idx === pts.length - 1) {
             const x = xAt(idx);
-            const tag = pt.isOrigin ? "Start" : `Day ${pt.day_num}`;
-            xLabelsSvg += `<text x="${x}" y="${H - 14}" text-anchor="middle" fill="#9ca3af" font-size="11">${escapeHtml(tag)} (${escapeHtml(pt.date.slice(5))})</text>`;
+            xLabelsSvg += `<text x="${x}" y="${H - 14}" text-anchor="middle" fill="#9ca3af" font-size="11">Day ${pt.day_num} (${escapeHtml(pt.date.slice(5))})</text>`;
           }
         });
 
         let linesSvg = "";
         for (const s of visibleSeries) {
-          const coords = pts.map((pt, idx) => `${xAt(idx).toFixed(1)},${yAt(pt[s.key], s.axis).toFixed(1)}`);
-          linesSvg += `<polyline fill="none" stroke="${s.color}" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" points="${coords.join(" ")}" />`;
+          if (pts.length > 1) {
+            const coords = pts.map((pt, idx) => `${xAt(idx).toFixed(1)},${yAt(pt[s.key], s.axis).toFixed(1)}`);
+            linesSvg += `<polyline fill="none" stroke="${s.color}" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" points="${coords.join(" ")}" />`;
+          }
           pts.forEach((pt, idx) => {
             const cx = xAt(idx).toFixed(1);
             const cy = yAt(pt[s.key], s.axis).toFixed(1);
-            const r = state.hoverIdx === idx ? 5.5 : 3.8;
+            const r = (pts.length === 1 || state.hoverIdx === idx) ? 5.5 : 3.8;
+            if (pts.length === 1) {
+              linesSvg += `<circle cx="${cx}" cy="${cy}" r="10" fill="${s.color}" fill-opacity="0.18" />`;
+            }
             linesSvg += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${s.color}" stroke="#0f1115" stroke-width="1.5" />`;
           });
         }
@@ -582,27 +599,28 @@
           </svg>`;
 
         const tooltip = document.getElementById("post-chart-tooltip");
-        if (state.hoverIdx !== null && pts[state.hoverIdx]) {
-          const pt = pts[state.hoverIdx];
-          const prefix = state.growthMode === "daily" && state.hoverIdx > 0 ? "+" : "";
-          const dayLabel = pt.isOrigin ? "Published (0h)" : `Day ${pt.day_num}`;
+        const activeIdx = state.hoverIdx !== null ? state.hoverIdx : (pts.length === 1 ? 0 : null);
+        if (activeIdx !== null && pts[activeIdx]) {
+          const pt = pts[activeIdx];
+          const prefix = state.growthMode === "daily" && activeIdx > 0 ? "+" : "";
           const rows = visibleSeries.map(s => `
             <div class="tt-row">
               <span style="color:${s.color}">● ${s.label}</span>
               <strong>${prefix}${Number(pt[s.key] || 0).toLocaleString()}</strong>
             </div>`).join("");
           tooltip.innerHTML = `
-            <div class="tt-date">${escapeHtml(pt.date)} · ${escapeHtml(dayLabel)}</div>
-            <div class="tt-name">${state.growthMode === "daily" ? "Daily Gain" : "Cumulative Total"}</div>
+            <div class="tt-date">${escapeHtml(pt.date)} · Day ${pt.day_num} since publish</div>
+            <div class="tt-name">${state.growthMode === "daily" && pts.length > 1 ? "Daily Gain" : "Recorded Total"}</div>
             ${rows || `<div class="tt-date">Enable at least one metric above</div>`}`;
           tooltip.classList.add("visible");
-          const xPct = state.hoverIdx / Math.max(1, pts.length - 1);
+          const xPct = pts.length > 1 ? activeIdx / (pts.length - 1) : 0.2;
           tooltip.style.left = xPct > 0.62 ? "auto" : "16px";
           tooltip.style.right = xPct > 0.62 ? "16px" : "auto";
         }
 
         const svg = document.getElementById("post-timeline-svg");
         const indexFromEvent = evt => {
+          if (pts.length <= 1) return 0;
           const rect = svg.getBoundingClientRect();
           const relX = ((evt.clientX - rect.left) / rect.width) * W;
           const clamped = Math.max(pad.left, Math.min(W - pad.right, relX));
@@ -622,16 +640,20 @@
           renderChart();
         }, { passive: true });
         svg.addEventListener("mouseleave", () => {
-          state.hoverIdx = null;
+          state.hoverIdx = pts.length === 1 ? 0 : null;
           renderChart();
         });
       }
 
+      const subtitleText = baseSeries.length === 1
+        ? `Published ${item.published_date || "—"} (Day 0) · 1 live snapshot recorded so far — daily points connect automatically`
+        : `Published ${item.published_date || "—"} (Day 0) · Click pills to show or hide metrics`;
+
       container.innerHTML = `
         <div class="chart-top">
           <div>
-            <div class="chart-title">Post Growth Timeline (Day 0 → Today)</div>
-            <div class="chart-sub">Daily snapshots recorded automatically — click pills to show or hide lines</div>
+            <div class="chart-title">Post Performance Timeline</div>
+            <div class="chart-sub">${escapeHtml(subtitleText)}</div>
           </div>
           <div class="controls">
             ${SERIES_CONFIG.map(s => `
@@ -677,7 +699,7 @@
       renderChart();
     }
 
-    /* 2. OVERVIEW MULTI-POST CHART (HANDLES MULTIPLE POSTS ON SAME DAY) */
+    /* 2. OVERVIEW MULTI-POST CHART */
     function setupOverviewChart(items) {
       const container = document.getElementById("timeline-mount");
       if (!container) return;
@@ -859,7 +881,7 @@
             <div class="tt-date">${escapeHtml(pt.fullDate)}</div>
             <div class="tt-name">${escapeHtml(pt.title)}</div>
             ${rows || `<div class="tt-date">Enable at least one metric above</div>`}
-            ${pt.media_id ? `<div class="tt-hint">Click to open post & daily growth →</div>` : ""}`;
+            ${pt.media_id ? `<div class="tt-hint">Click to open post & growth graph →</div>` : ""}`;
           tooltip.classList.add("visible");
           const xPct = pts.length > 1 ? state.hoverIdx / (pts.length - 1) : 0.5;
           tooltip.style.left = xPct > 0.62 ? "auto" : "16px";
@@ -906,7 +928,7 @@
         <div class="chart-top">
           <div>
             <div class="chart-title">Catalog Overview</div>
-            <div class="chart-sub">Click pills to toggle metrics, or open any post to view its Day 0 → Today growth graph</div>
+            <div class="chart-sub">Click pills to toggle metrics, or open any post to view its timeline at the top</div>
           </div>
           <div class="controls">
             ${SERIES_CONFIG.map(s => `
@@ -1014,6 +1036,8 @@
           </div>
         </nav>
 
+        ${postChartHtml}
+
         <section class="detail-layout">
           <div class="detail-media">
             <div class="media-box">
@@ -1033,8 +1057,6 @@
             ${renderHighlights(data, item)}
           </div>
         </section>
-
-        ${postChartHtml}
 
         <div class="adj-grid">
           ${prevItem ? `
