@@ -87,8 +87,10 @@ def update_post_snapshots(
 ) -> list[dict]:
     post_hist = snapshots.setdefault(media_id, {})
 
-    if pub_date and pub_date < today_str and pub_date not in post_hist:
-        post_hist[pub_date] = {k: 0 for k in SNAPSHOT_METRICS}
+    # Remove any artificial all-zero placeholder on past publishing dates
+    if pub_date and pub_date < today_str and pub_date in post_hist:
+        if all(v == 0 for v in post_hist[pub_date].values()):
+            del post_hist[pub_date]
 
     post_hist[today_str] = {
         k: int(metrics[k]) for k in SNAPSHOT_METRICS if metrics.get(k) is not None
