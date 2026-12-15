@@ -38,6 +38,49 @@
     h1 { margin: 4px 0 6px; font-size: 1.55rem; }
     .meta { color: var(--muted); font-size: 0.88rem; }
 
+    /* Centered Follower Hero */
+    .follower-hero {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 24px 20px;
+      margin-bottom: 20px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .follower-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--muted);
+      font-size: 0.82rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+    .live-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #22c55e;
+      box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.16);
+    }
+    .follower-num {
+      font-size: clamp(2.5rem, 5.5vw, 3.6rem);
+      font-weight: 800;
+      line-height: 1.08;
+      letter-spacing: -0.02em;
+      color: var(--accent);
+    }
+    .follower-sub {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
     /* Summary Strip */
     .summary {
       display: grid;
@@ -476,7 +519,6 @@
         }];
       }
 
-      // Ensure Day 0 (published_date) starts at 0 if published before the first snapshot
       const pubDate = item.published_date || baseSeries[0].date;
       if (pubDate && baseSeries[0].date > pubDate) {
         baseSeries.unshift({
@@ -500,7 +542,6 @@
       function getPoints() {
         if (state.growthMode === "cumulative") return baseSeries;
 
-        // In Daily Gain mode, exclude the synthetic Day 0 anchor if it jumped across multiple days
         const tracked = baseSeries[0]?.isAnchor ? baseSeries.slice(1) : baseSeries;
         if (tracked.length <= 1) return tracked;
 
@@ -1102,6 +1143,19 @@
     function renderOverview(root, key, data) {
       document.title = data.report_title || data.client_name || "Instagram Report";
 
+      const followersCount = data.profile && typeof data.profile.followers_count === "number"
+        ? data.profile.followers_count
+        : null;
+
+      const followerHeroHtml = (data.show_metrics && followersCount !== null)
+        ? `
+          <section class="follower-hero" aria-label="Account followers">
+            <div class="follower-kicker"><span class="live-dot"></span>Followers</div>
+            <div class="follower-num">${followersCount.toLocaleString()}</div>
+            <div class="follower-sub">${escapeHtml(data.creator_handle)}</div>
+          </section>`
+        : "";
+
       let summaryHtml = "";
       let chartShellHtml = "";
       if (data.show_metrics && data.items.length) {
@@ -1174,6 +1228,7 @@
             <div class="meta">${escapeHtml(data.creator_handle)} · Updated ${escapeHtml(synced)}</div>
           </div>
         </header>
+        ${followerHeroHtml}
         ${summaryHtml}
         ${chartShellHtml}
         <section class="grid">${cardsHtml}</section>`;
