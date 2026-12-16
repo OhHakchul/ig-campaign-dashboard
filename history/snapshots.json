@@ -45,10 +45,10 @@
     "2026-12-16": {
       "comments": 4,
       "likes": 44,
-      "reach": 852,
+      "reach": 854,
       "saves": 1,
       "shares": 1,
-      "views": 1701
+      "views": 1702
     }
   },
   "17876857785602235": {
@@ -100,7 +100,7 @@
       "reach": 955,
       "saves": 0,
       "shares": 1,
-      "views": 1973
+      "views": 1975
     }
   },
   "17964868824255122": {
@@ -152,7 +152,7 @@
       "reach": 1470,
       "saves": 2,
       "shares": 5,
-      "views": 3050
+      "views": 3051
     }
   },
   "18016706891733359": {
@@ -230,7 +230,7 @@
       "reach": 823,
       "saves": 1,
       "shares": 1,
-      "views": 1837
+      "views": 1838
     }
   },
   "18074164241104760": {
@@ -331,7 +331,7 @@
     "2026-12-16": {
       "comments": 11,
       "likes": 40,
-      "reach": 914,
+      "reach": 915,
       "saves": 0,
       "shares": 1,
       "views": 1362
@@ -360,7 +360,7 @@
       "reach": 1046,
       "saves": 0,
       "shares": 1,
-      "views": 1377
+      "views": 1378
     }
   },
   "18153083956510952": {
@@ -412,7 +412,7 @@
       "reach": 810,
       "saves": 0,
       "shares": 2,
-      "views": 1619
+      "views": 1620
     }
   },
   "18370675138300628": {
@@ -530,7 +530,7 @@
       "views": 1240
     },
     "2026-12-16": {
-      "views": 169
+      "views": 175
     }
   },
   "_account_meta": {
@@ -572,17 +572,17 @@
     "profile_activity": {
       "bio_link_taps": 0,
       "business_address_taps": 0,
-      "profile_visits": 4233
+      "profile_visits": 4237
     },
     "views_by_type": {
       "CAROUSEL_CONTAINER": 4636,
-      "POST": 2833,
-      "REEL": 5585,
-      "STORY": 29364
+      "POST": 2834,
+      "REEL": 5586,
+      "STORY": 29380
     },
     "views_follow_split": {
-      "FOLLOWER": 28933,
-      "NON_FOLLOWER": 13484,
+      "FOLLOWER": 28949,
+      "NON_FOLLOWER": 13486,
       "UNKNOWN": 1
     }
   },
@@ -611,7 +611,7 @@
     "18051589343828633": 69.4,
     "18090804391934128": 57.8,
     "18095540714528817": 60.6,
-    "18100647062013227": 51.6,
-    "18122803102748533": 61.8
+    "18100647062013227": 51.7,
+    "18122803102748533": 61.7
   }
 }
