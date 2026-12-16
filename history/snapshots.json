@@ -94,11 +94,11 @@
     },
     "2026-12-17": {
       "comments": 18,
-      "likes": 99,
+      "likes": 100,
       "reach": 581,
       "saves": 2,
       "shares": 4,
-      "views": 1525
+      "views": 1527
     }
   },
   "17898803103574436": {
@@ -469,7 +469,7 @@
     "2026-12-17": {
       "comments": 4,
       "likes": 45,
-      "reach": 1061,
+      "reach": 1063,
       "saves": 0,
       "shares": 1,
       "views": 1381
@@ -677,7 +677,7 @@
       "all": {
         "POST": 550,
         "REEL": 338,
-        "STORY": 3346
+        "STORY": 3348
       },
       "comments": {
         "POST": 44,
@@ -686,7 +686,7 @@
       "likes": {
         "POST": 476,
         "REEL": 311,
-        "STORY": 3140
+        "STORY": 3141
       },
       "reposts": {},
       "saves": {
@@ -700,7 +700,7 @@
       }
     },
     "interactions_follow_split": {
-      "FOLLOWER": 3950,
+      "FOLLOWER": 3952,
       "NON_FOLLOWER": 284
     },
     "prev_30": {
@@ -711,17 +711,17 @@
     "profile_activity": {
       "bio_link_taps": 0,
       "business_address_taps": 0,
-      "profile_visits": 4402
+      "profile_visits": 4407
     },
     "views_by_type": {
-      "CAROUSEL_CONTAINER": 4838,
-      "POST": 2917,
+      "CAROUSEL_CONTAINER": 4842,
+      "POST": 2918,
       "REEL": 5656,
-      "STORY": 31068
+      "STORY": 31095
     },
     "views_follow_split": {
-      "FOLLOWER": 30399,
-      "NON_FOLLOWER": 14079,
+      "FOLLOWER": 30426,
+      "NON_FOLLOWER": 14084,
       "UNKNOWN": 1
     }
   },
