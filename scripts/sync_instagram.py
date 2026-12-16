@@ -2,7 +2,7 @@ import json
 import os
 import secrets
 import shutil
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 import urllib.error
 import urllib.parse
@@ -21,13 +21,231 @@ SNAPSHOT_METRICS = ("views", "reach", "likes", "saves", "comments", "shares")
 
 def api_get(url: str) -> dict:
     req = urllib.request.Request(url, headers={"Authorization": f"Bearer {TOKEN}"})
-    with urllib.request.urlopen(req, timeout=30) as resp:
-        return json.loads(resp.read().decode("utf-8"))
+    try:
+        with urllib.request.urlopen(req, timeout=30) as resp:
+            return json.loads(resp.read().decode("utf-8"))
+    except urllib.error.HTTPError as err:
+        body = err.read().decode("utf-8", errors="replace")
+        print(f"Meta API HTTP {err.code} on {url}: {body}")
+        raise
 
 
 def fetch_profile() -> dict:
     fields = "id,username,name,followers_count,media_count,profile_picture_url"
     return api_get(f"{BASE}/{USER_ID}?fields={fields}")
+
+
+def _shift_end_date(end_time_str: str) -> str:
+    dt = datetime.fromisoformat(end_time_str.replace("Z", "+00:00"))
+    return (dt - timedelta(hours=12)).astimezone(KST).strftime("%Y-%m-%d")
+
+
+def _sum_total_value(resp: dict) -> int:
+    total = 0
+    for item in resp.get("data", []):
+        tv = item.get("total_value") or {}
+        if isinstance(tv.get("value"), (int, float)):
+            total += int(tv["value"])
+    return total
+
+
+def _extract_breakdown(resp: dict, dimension: str) -> dict:
+    out = {}
+    for item in resp.get("data", []):
+        tv = item.get("total_value") or {}
+        for br in tv.get("breakdowns", []):
+            if dimension not in (br.get("dimension_keys") or []):
+                continue
+            idx = br["dimension_keys"].index(dimension)
+            for res in br.get("results", []):
+                keys = res.get("dimension_values") or []
+                if idx < len(keys):
+                    k = str(keys[idx]).upper()
+                    out[k] = out.get(k, 0) + int(res.get("value") or 0)
+    return out
+
+
+def fetch_account_insights(snapshots: dict, refresh_breakdowns: bool = True) -> dict:
+    now_utc = datetime.now(timezone.utc)
+    now_kst = now_utc.astimezone(KST)
+    today_kst = now_kst.strftime("%Y-%m-%d")
+
+    until_ts = int(now_utc.timestamp())
+    since_30_ts = int((now_utc - timedelta(days=30)).timestamp())
+    since_60_ts = int((now_utc - timedelta(days=60)).timestamp())
+
+    acct_store = snapshots.setdefault("_account_daily", {})
+    daily_map = {}
+
+    # 1. 30-day daily Reach & Net Followers (single time_series call)
+    try:
+        ts_resp = api_get(
+            f"{BASE}/{USER_ID}/insights?metric=reach,follower_count"
+            f"&period=day&metric_type=time_series&since={since_30_ts}&until={until_ts}"
+        )
+        for series in ts_resp.get("data", []):
+            m_name = series.get("name")
+            for v in series.get("values", []):
+                d_str = _shift_end_date(v["end_time"])
+                entry = daily_map.setdefault(
+                    d_str, {"date": d_str, "views": 0, "reach": 0, "followers_gained": 0}
+                )
+                if m_name == "reach":
+                    entry["reach"] = int(v.get("value") or 0)
+                elif m_name == "follower_count":
+                    entry["followers_gained"] = int(v.get("value") or 0)
+    except Exception as exc:
+        print(f"Account time_series warning: {exc}")
+
+    # 2. Daily account Views (caches completed days in snapshots.json; backfills up to 10 days per run)
+    target_dates = [
+        (now_kst - timedelta(days=offset)).strftime("%Y-%m-%d")
+        for offset in range(29, -1, -1)
+    ]
+    missing_dates = [d for d in target_dates if d not in acct_store or d == today_kst]
+    for d_str in missing_dates[-10:]:
+        try:
+            d0 = datetime.strptime(d_str, "%Y-%m-%d").replace(tzinfo=KST)
+            s_ts = int(d0.timestamp())
+            e_ts = int(min(now_utc, d0 + timedelta(days=1)).timestamp())
+            if e_ts <= s_ts:
+                continue
+            v_resp = api_get(
+                f"{BASE}/{USER_ID}/insights?metric=views&period=day&metric_type=total_value"
+                f"&since={s_ts}&until={e_ts}"
+            )
+            acct_store[d_str] = {"views": _sum_total_value(v_resp)}
+        except Exception as exc:
+            print(f"Daily views fetch warning ({d_str}): {exc}")
+            break
+
+    for d_str in target_dates:
+        entry = daily_map.setdefault(
+            d_str, {"date": d_str, "views": 0, "reach": 0, "followers_gained": 0}
+        )
+        if d_str in acct_store:
+            entry["views"] = int(acct_store[d_str].get("views", 0))
+
+    daily_series = [daily_map[d] for d in sorted(daily_map.keys())]
+
+    # 3. 30-day Views & Interactions by content type + Profile activity (refreshed every 15m)
+    meta_cache = snapshots.setdefault("_account_meta", {})
+    if refresh_breakdowns or not meta_cache:
+        views_by_type = {}
+        views_follow_split = {}
+        interactions_by_type = {
+            "all": {},
+            "likes": {},
+            "comments": {},
+            "shares": {},
+            "saves": {},
+            "reposts": {},
+        }
+        interactions_follow_split = {}
+        profile_activity = {
+            "profile_visits": 0,
+            "bio_link_taps": 0,
+            "business_address_taps": 0,
+        }
+        prev_30 = {"views": 0, "reach": 0, "interactions": 0}
+
+        try:
+            r_vt = api_get(
+                f"{BASE}/{USER_ID}/insights?metric=views&period=day&metric_type=total_value"
+                f"&breakdown=media_product_type&since={since_30_ts}&until={until_ts}"
+            )
+            views_by_type = _extract_breakdown(r_vt, "media_product_type")
+        except Exception as exc:
+            print(f"Views content-type breakdown warning: {exc}")
+
+        try:
+            r_vf = api_get(
+                f"{BASE}/{USER_ID}/insights?metric=views&period=day&metric_type=total_value"
+                f"&breakdown=follow_type&since={since_30_ts}&until={until_ts}"
+            )
+            views_follow_split = _extract_breakdown(r_vf, "follow_type")
+        except Exception as exc:
+            print(f"Views follow-type breakdown warning: {exc}")
+
+        metric_map = {
+            "total_interactions": "all",
+            "likes": "likes",
+            "comments": "comments",
+            "shares": "shares",
+            "saves": "saves",
+            "reposts": "reposts",
+        }
+        for api_m, ui_k in metric_map.items():
+            try:
+                r_im = api_get(
+                    f"{BASE}/{USER_ID}/insights?metric={api_m}&period=day&metric_type=total_value"
+                    f"&breakdown=media_product_type&since={since_30_ts}&until={until_ts}"
+                )
+                interactions_by_type[ui_k] = _extract_breakdown(r_im, "media_product_type")
+            except Exception as exc:
+                print(f"Interaction breakdown warning ({api_m}): {exc}")
+
+        try:
+            r_if = api_get(
+                f"{BASE}/{USER_ID}/insights?metric=total_interactions&period=day&metric_type=total_value"
+                f"&breakdown=follow_type&since={since_30_ts}&until={until_ts}"
+            )
+            interactions_follow_split = _extract_breakdown(r_if, "follow_type")
+        except Exception as exc:
+            print(f"Interaction follow-type warning: {exc}")
+
+        for api_m, ui_k in [
+            ("profile_views", "profile_visits"),
+            ("website_clicks", "bio_link_taps"),
+            ("get_directions_clicks", "business_address_taps"),
+        ]:
+            try:
+                r_pa = api_get(
+                    f"{BASE}/{USER_ID}/insights?metric={api_m}&period=day&metric_type=total_value"
+                    f"&since={since_30_ts}&until={until_ts}"
+                )
+                profile_activity[ui_k] = _sum_total_value(r_pa)
+            except Exception as exc:
+                print(f"Profile activity warning ({api_m}): {exc}")
+
+        for api_m, ui_k in [
+            ("views", "views"),
+            ("reach", "reach"),
+            ("total_interactions", "interactions"),
+        ]:
+            try:
+                r_prev = api_get(
+                    f"{BASE}/{USER_ID}/insights?metric={api_m}&period=day&metric_type=total_value"
+                    f"&since={since_60_ts}&until={since_30_ts}"
+                )
+                prev_30[ui_k] = _sum_total_value(r_prev)
+            except Exception:
+                pass
+
+        meta_cache.update(
+            {
+                "views_by_type": views_by_type,
+                "views_follow_split": views_follow_split,
+                "interactions_by_type": interactions_by_type,
+                "interactions_follow_split": interactions_follow_split,
+                "profile_activity": profile_activity,
+                "prev_30": prev_30,
+            }
+        )
+
+    return {
+        "window_days": 30,
+        "daily": daily_series,
+        "views_by_type": meta_cache.get("views_by_type", {}),
+        "views_follow_split": meta_cache.get("views_follow_split", {}),
+        "interactions_by_type": meta_cache.get("interactions_by_type", {}),
+        "interactions_follow_split": meta_cache.get("interactions_follow_split", {}),
+        "profile_activity": meta_cache.get(
+            "profile_activity",
+            {"profile_visits": 0, "bio_link_taps": 0, "business_address_taps": 0},
+        ),
+        "prev_30": meta_cache.get("prev_30", {"views": 0, "reach": 0, "interactions": 0}),
+    }
 
 
 def fetch_single_insights(media: dict, include_skip_rate: bool = True) -> dict:
@@ -248,9 +466,13 @@ def main() -> None:
     skip_cache = snapshots.pop("_skip_rates", {})
     share_keys = snapshots.pop("_share_keys", {})
 
-    refresh_skip_rate = (now_kst.minute % 15 == 0)
+    refresh_periodic = (now_kst.minute % 15 == 0)
     profile = fetch_profile()
-    all_media = fetch_all_media(refresh_skip_rate=refresh_skip_rate, skip_cache=skip_cache)
+    account_insights = fetch_account_insights(
+        snapshots,
+        refresh_breakdowns=refresh_periodic or ("_account_meta" not in snapshots),
+    )
+    all_media = fetch_all_media(refresh_skip_rate=refresh_periodic, skip_cache=skip_cache)
 
     media_by_id = {item["id"]: item for item in all_media}
 
@@ -372,6 +594,7 @@ def main() -> None:
                 "followers_count": profile.get("followers_count") if show_metrics else None,
                 "media_count": profile.get("media_count"),
             },
+            "account_insights": account_insights if (show_metrics and is_admin_all) else None,
             "items": items,
         }
 
