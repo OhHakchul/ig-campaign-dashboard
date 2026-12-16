@@ -74,7 +74,7 @@
       "reach": 553,
       "saves": 2,
       "shares": 4,
-      "views": 1458
+      "views": 1459
     }
   },
   "17898803103574436": {
@@ -126,7 +126,7 @@
       "reach": 2270,
       "saves": 6,
       "shares": 1,
-      "views": 3457
+      "views": 3458
     }
   },
   "17976459642156000": {
@@ -438,7 +438,7 @@
       "reach": 909,
       "saves": 0,
       "shares": 0,
-      "views": 2031
+      "views": 2032
     }
   },
   "_account_daily": {
@@ -530,7 +530,7 @@
       "views": 1240
     },
     "2026-12-16": {
-      "views": 137
+      "views": 140
     }
   },
   "_account_meta": {
@@ -578,10 +578,10 @@
       "CAROUSEL_CONTAINER": 4634,
       "POST": 2833,
       "REEL": 5585,
-      "STORY": 29346
+      "STORY": 29349
     },
     "views_follow_split": {
-      "FOLLOWER": 28915,
+      "FOLLOWER": 28918,
       "NON_FOLLOWER": 13482,
       "UNKNOWN": 1
     }
