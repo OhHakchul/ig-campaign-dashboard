@@ -18,11 +18,11 @@
     },
     "2026-12-16": {
       "comments": 18,
-      "likes": 94,
+      "likes": 95,
       "reach": 814,
       "saves": 3,
       "shares": 6,
-      "views": 1787
+      "views": 1789
     }
   },
   "17876249403527192": {
@@ -44,11 +44,11 @@
     },
     "2026-12-16": {
       "comments": 4,
-      "likes": 44,
+      "likes": 45,
       "reach": 855,
       "saves": 1,
       "shares": 1,
-      "views": 1702
+      "views": 1703
     }
   },
   "17876857785602235": {
@@ -70,11 +70,11 @@
     },
     "2026-12-16": {
       "comments": 18,
-      "likes": 94,
+      "likes": 95,
       "reach": 557,
       "saves": 2,
       "shares": 4,
-      "views": 1467
+      "views": 1469
     }
   },
   "17898803103574436": {
@@ -96,11 +96,11 @@
     },
     "2026-12-16": {
       "comments": 1,
-      "likes": 32,
-      "reach": 956,
+      "likes": 33,
+      "reach": 958,
       "saves": 0,
       "shares": 1,
-      "views": 1976
+      "views": 1979
     }
   },
   "17964868824255122": {
@@ -148,11 +148,11 @@
     },
     "2026-12-16": {
       "comments": 19,
-      "likes": 173,
+      "likes": 174,
       "reach": 1474,
       "saves": 2,
       "shares": 5,
-      "views": 3055
+      "views": 3057
     }
   },
   "18016706891733359": {
@@ -174,11 +174,11 @@
     },
     "2026-12-16": {
       "comments": 8,
-      "likes": 111,
+      "likes": 112,
       "reach": 1318,
       "saves": 0,
       "shares": 0,
-      "views": 1672
+      "views": 1673
     }
   },
   "18051589343828633": {
@@ -226,11 +226,11 @@
     },
     "2026-12-16": {
       "comments": 0,
-      "likes": 39,
+      "likes": 40,
       "reach": 825,
       "saves": 1,
       "shares": 1,
-      "views": 1838
+      "views": 1839
     }
   },
   "18074164241104760": {
@@ -356,11 +356,11 @@
     },
     "2026-12-16": {
       "comments": 4,
-      "likes": 44,
+      "likes": 45,
       "reach": 1048,
       "saves": 0,
       "shares": 1,
-      "views": 1378
+      "views": 1380
     }
   },
   "18153083956510952": {
@@ -382,11 +382,11 @@
     },
     "2026-12-16": {
       "comments": 9,
-      "likes": 42,
+      "likes": 43,
       "reach": 813,
       "saves": 0,
       "shares": 1,
-      "views": 1582
+      "views": 1584
     }
   },
   "18327782281275413": {
@@ -408,11 +408,11 @@
     },
     "2026-12-16": {
       "comments": 1,
-      "likes": 42,
+      "likes": 43,
       "reach": 811,
       "saves": 0,
       "shares": 2,
-      "views": 1623
+      "views": 1625
     }
   },
   "18370675138300628": {
@@ -438,7 +438,7 @@
       "reach": 912,
       "saves": 0,
       "shares": 0,
-      "views": 2038
+      "views": 2039
     }
   },
   "_account_daily": {
@@ -530,7 +530,7 @@
       "views": 1240
     },
     "2026-12-16": {
-      "views": 270
+      "views": 280
     }
   },
   "_account_meta": {
@@ -538,7 +538,7 @@
       "all": {
         "POST": 535,
         "REEL": 334,
-        "STORY": 3199
+        "STORY": 3200
       },
       "comments": {
         "POST": 44,
@@ -561,7 +561,7 @@
       }
     },
     "interactions_follow_split": {
-      "FOLLOWER": 3789,
+      "FOLLOWER": 3790,
       "NON_FOLLOWER": 279
     },
     "prev_30": {
@@ -572,16 +572,16 @@
     "profile_activity": {
       "bio_link_taps": 0,
       "business_address_taps": 0,
-      "profile_visits": 4243
+      "profile_visits": 4244
     },
     "views_by_type": {
-      "CAROUSEL_CONTAINER": 4650,
-      "POST": 2835,
-      "REEL": 5590,
-      "STORY": 29434
+      "CAROUSEL_CONTAINER": 4656,
+      "POST": 2843,
+      "REEL": 5591,
+      "STORY": 29451
     },
     "views_follow_split": {
-      "FOLLOWER": 28983,
+      "FOLLOWER": 29015,
       "NON_FOLLOWER": 13525,
       "UNKNOWN": 1
     }
@@ -607,11 +607,11 @@
   },
   "_skip_rates": {
     "17964868824255122": 48.8,
-    "18016706891733359": 58.5,
+    "18016706891733359": 58.4,
     "18051589343828633": 69.5,
     "18090804391934128": 57.8,
     "18095540714528817": 60.6,
     "18100647062013227": 51.7,
-    "18122803102748533": 61.7
+    "18122803102748533": 61.6
   }
 }
