@@ -149,7 +149,7 @@
     "2026-12-16": {
       "comments": 19,
       "likes": 173,
-      "reach": 1470,
+      "reach": 1472,
       "saves": 2,
       "shares": 5,
       "views": 3054
@@ -227,7 +227,7 @@
     "2026-12-16": {
       "comments": 0,
       "likes": 39,
-      "reach": 823,
+      "reach": 825,
       "saves": 1,
       "shares": 1,
       "views": 1838
@@ -383,7 +383,7 @@
     "2026-12-16": {
       "comments": 9,
       "likes": 42,
-      "reach": 811,
+      "reach": 813,
       "saves": 0,
       "shares": 1,
       "views": 1582
@@ -530,7 +530,7 @@
       "views": 1240
     },
     "2026-12-16": {
-      "views": 201
+      "views": 221
     }
   },
   "_account_meta": {
@@ -538,7 +538,7 @@
       "all": {
         "POST": 535,
         "REEL": 334,
-        "STORY": 3176
+        "STORY": 3188
       },
       "comments": {
         "POST": 44,
@@ -547,7 +547,7 @@
       "likes": {
         "POST": 461,
         "REEL": 307,
-        "STORY": 2981
+        "STORY": 2996
       },
       "reposts": {},
       "saves": {
@@ -561,7 +561,7 @@
       }
     },
     "interactions_follow_split": {
-      "FOLLOWER": 3766,
+      "FOLLOWER": 3778,
       "NON_FOLLOWER": 279
     },
     "prev_30": {
@@ -572,17 +572,17 @@
     "profile_activity": {
       "bio_link_taps": 0,
       "business_address_taps": 0,
-      "profile_visits": 4237
+      "profile_visits": 4242
     },
     "views_by_type": {
-      "CAROUSEL_CONTAINER": 4636,
+      "CAROUSEL_CONTAINER": 4642,
       "POST": 2834,
-      "REEL": 5586,
-      "STORY": 29380
+      "REEL": 5588,
+      "STORY": 29418
     },
     "views_follow_split": {
-      "FOLLOWER": 28949,
-      "NON_FOLLOWER": 13486,
+      "FOLLOWER": 28965,
+      "NON_FOLLOWER": 13516,
       "UNKNOWN": 1
     }
   },
@@ -608,7 +608,7 @@
   "_skip_rates": {
     "17964868824255122": 48.8,
     "18016706891733359": 58.5,
-    "18051589343828633": 69.4,
+    "18051589343828633": 69.2,
     "18090804391934128": 57.8,
     "18095540714528817": 60.6,
     "18100647062013227": 51.7,
