@@ -9,10 +9,13 @@
     :root {
       --bg: #0f1115;
       --card: #181b22;
+      --subcard: #12151b;
       --border: #262b36;
       --text: #f3f4f6;
       --muted: #9ca3af;
       --accent: #facc15;
+      --pink: #d946ef;
+      --pink-soft: #f0abfc;
       --live: #22c55e;
     }
     * { box-sizing: border-box; }
@@ -49,7 +52,7 @@
       display: inline-flex;
       align-items: center;
       gap: 7px;
-      background: #12151b;
+      background: var(--subcard);
       border: 1px solid var(--border);
       border-radius: 999px;
       padding: 3px 10px;
@@ -57,7 +60,7 @@
       color: #d1d5db;
     }
     .sync-btn {
-      background: #12151b;
+      background: var(--subcard);
       border: 1px solid var(--border);
       color: var(--text);
       border-radius: 999px;
@@ -97,14 +100,14 @@
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 14px;
-      padding: 24px 20px;
+      padding: 22px 20px;
       margin-bottom: 20px;
       text-align: center;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 6px;
+      gap: 4px;
     }
     .follower-kicker {
       display: inline-flex;
@@ -117,7 +120,7 @@
       text-transform: uppercase;
     }
     .follower-num {
-      font-size: clamp(2.5rem, 5.5vw, 3.6rem);
+      font-size: clamp(2.4rem, 5.2vw, 3.4rem);
       font-weight: 800;
       line-height: 1.08;
       letter-spacing: -0.02em;
@@ -129,34 +132,18 @@
       color: var(--muted);
     }
 
-    /* Summary Strip */
-    .summary {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-      gap: 12px;
-      margin-bottom: 24px;
+    /* Instagram Performance Section */
+    .perf-section {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      margin-bottom: 28px;
     }
-    .stat-box {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px 16px;
-    }
-    .stat-label { color: var(--muted); font-size: 0.78rem; }
-    .stat-val {
-      font-size: 1.35rem;
-      font-weight: 700;
-      margin-top: 2px;
-      font-variant-numeric: tabular-nums;
-    }
-
-    /* Interactive Charts */
     .chart-panel {
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 14px;
       padding: 18px 20px 16px;
-      margin-bottom: 26px;
     }
     .chart-top {
       display: flex;
@@ -166,7 +153,7 @@
       gap: 12px;
       margin-bottom: 14px;
     }
-    .chart-title { font-size: 1rem; font-weight: 700; }
+    .chart-title { font-size: 1.05rem; font-weight: 700; }
     .chart-sub { font-size: 0.8rem; color: var(--muted); }
     .controls {
       display: flex;
@@ -174,31 +161,53 @@
       gap: 8px;
       align-items: center;
     }
-    .series-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      background: #12151b;
+    .mode-select {
+      background: var(--subcard);
       border: 1px solid var(--border);
       color: var(--text);
       padding: 6px 11px;
-      border-radius: 999px;
-      font-size: 0.8rem;
+      border-radius: 8px;
+      font-size: 0.82rem;
       font-weight: 600;
       cursor: pointer;
-      transition: opacity 0.15s;
     }
-    .series-btn.off { opacity: 0.42; }
-    .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
-    .mode-select {
-      background: #12151b;
-      border: 1px solid var(--border);
+
+    /* Selectable KPI Metric Cards */
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    .kpi-card {
+      background: var(--subcard);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      text-align: left;
       color: var(--text);
-      padding: 6px 10px;
-      border-radius: 8px;
-      font-size: 0.8rem;
       cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
     }
+    .kpi-card:hover { border-color: #4b5563; }
+    .kpi-card.active {
+      border-color: var(--pink-soft);
+      background: rgba(217, 70, 239, 0.08);
+    }
+    .kpi-name { font-size: 0.84rem; color: #d1d5db; font-weight: 600; }
+    .kpi-val {
+      font-size: 1.65rem;
+      font-weight: 800;
+      line-height: 1.15;
+      font-variant-numeric: tabular-nums;
+    }
+    .kpi-delta { font-size: 0.78rem; color: var(--live); font-weight: 600; }
+    .kpi-delta.neg { color: #f87171; }
+    .kpi-delta.neutral { color: var(--muted); font-weight: 400; }
+
     .chart-stage {
       position: relative;
       width: 100%;
@@ -222,13 +231,168 @@
       pointer-events: none;
       opacity: 0;
       transition: opacity 0.12s;
-      max-width: 300px;
+      max-width: 280px;
       z-index: 5;
     }
     .tooltip.visible { opacity: 1; }
     .tt-date { color: var(--muted); font-size: 0.74rem; }
-    .tt-name { font-weight: 700; margin: 2px 0 6px; color: var(--text); }
+    .tt-name { font-weight: 700; margin: 2px 0 4px; color: var(--text); }
     .tt-row { display: flex; justify-content: space-between; gap: 14px; }
+
+    /* Breakdown Panels (Views & Interactions by Content Type + Profile Activity) */
+    .breakdown-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+      gap: 16px;
+    }
+    .bd-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .bd-title { font-size: 1.02rem; font-weight: 700; margin: 0; }
+    .filter-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+    .fpill {
+      background: var(--subcard);
+      border: 1px solid var(--border);
+      color: #d1d5db;
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .fpill:hover { border-color: #4b5563; }
+    .fpill.active {
+      background: rgba(217, 70, 239, 0.16);
+      border-color: var(--pink-soft);
+      color: var(--text);
+    }
+    .legend-row {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      font-size: 0.78rem;
+      color: #d1d5db;
+    }
+    .legend-item { display: inline-flex; align-items: center; gap: 6px; }
+    .leg-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+
+    .bar-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .bar-row {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .bar-label {
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .bar-track-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .bar-track {
+      flex: 1;
+      height: 8px;
+      background: #232733;
+      border-radius: 999px;
+      overflow: hidden;
+      display: flex;
+      gap: 2px;
+    }
+    .bar-seg-follower {
+      height: 100%;
+      background: var(--pink);
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+    .bar-seg-nonfollower {
+      height: 100%;
+      background: var(--pink-soft);
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+    .bar-num {
+      min-width: 48px;
+      text-align: right;
+      font-size: 0.88rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--text);
+    }
+
+    /* Profile Activity List */
+    .act-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .act-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 12px;
+      background: var(--subcard);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+    .act-left {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+    .act-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: #1e2330;
+      border: 1px solid var(--border);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.95rem;
+      color: #d1d5db;
+    }
+    .act-val {
+      font-size: 1rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Section Header for Media Grid */
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin: 6px 0 14px;
+    }
+    .section-head h2 {
+      margin: 0;
+      font-size: 1.1rem;
+    }
+    .section-head span {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
 
     /* Media Grid */
     .grid {
@@ -294,7 +458,7 @@
       padding-top: 10px;
       border-top: 1px solid var(--border);
     }
-    .m-item { background: #12151b; border-radius: 8px; padding: 8px; }
+    .m-item { background: var(--subcard); border-radius: 8px; padding: 8px; }
     .m-k { font-size: 0.7rem; color: var(--muted); }
     .m-v { font-size: 0.95rem; font-weight: 700; font-variant-numeric: tabular-nums; }
     .highlights { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -323,6 +487,21 @@
     .link-ig:hover, .link-open:hover { text-decoration: underline; }
 
     /* Single Post View */
+    .series-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: var(--subcard);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .series-btn.off { opacity: 0.42; }
+    .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
     .post-nav-bar {
       display: flex;
       flex-wrap: wrap;
@@ -340,7 +519,7 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      background: #12151b;
+      background: var(--subcard);
       border: 1px solid var(--border);
       color: var(--text);
       text-decoration: none;
@@ -356,7 +535,7 @@
     .share-key-tag {
       font-size: 0.75rem;
       color: var(--muted);
-      background: #12151b;
+      background: var(--subcard);
       border: 1px solid var(--border);
       border-radius: 6px;
       padding: 4px 8px;
@@ -413,8 +592,6 @@
     }
     .detail-metrics .m-item { padding: 11px 12px; }
     .detail-metrics .m-v { font-size: 1.15rem; margin-top: 2px; font-variant-numeric: tabular-nums; }
-
-    /* Bottom Adjacent Post Cards */
     .adj-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -441,7 +618,6 @@
     .adj-dir { font-size: 0.76rem; color: var(--accent); font-weight: 600; }
     .adj-title { font-size: 0.92rem; font-weight: 700; color: var(--text); }
     .adj-date { font-size: 0.76rem; color: var(--muted); }
-
     .empty {
       max-width: 480px;
       margin: 100px auto;
@@ -486,15 +662,12 @@
     ];
 
     const POLL_INTERVAL_MS = 60000;
-
     let appState = { key: null, data: null, postId: null, isChecking: false };
 
-    const overviewChartState = {
-      active: new Set(SERIES_CONFIG.filter(s => s.defaultOn).map(s => s.key)),
-      dualAxis: true,
-      filter: "ALL",
-      growthMode: "cumulative",
-      rangeDays: "all",
+    const perfState = {
+      metric: "views",
+      days: 30,
+      interactionTab: "all",
       hoverIdx: null
     };
 
@@ -512,6 +685,13 @@
         .replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;")
         .replace(/'/g, "&#39;");
+    }
+
+    function fmtCompact(n) {
+      const num = Number(n || 0);
+      if (num >= 1000000) return `${(num / 1000000).toFixed(1).replace(/\.0$/, "")}M`;
+      if (num >= 1000) return `${(num / 1000).toFixed(1).replace(/\.0$/, "")}K`;
+      return num.toLocaleString();
     }
 
     function fmtVal(key, val) {
@@ -604,24 +784,449 @@
       return Math.max(0, Math.round((d1 - d0) / 86400000));
     }
 
-    function enumerateDates(startDate, endDate) {
-      const d0 = new Date(`${startDate}T00:00:00Z`);
-      const d1 = new Date(`${endDate}T00:00:00Z`);
-      if (Number.isNaN(d0.getTime()) || Number.isNaN(d1.getTime()) || d0 > d1) {
-        return startDate ? [startDate] : [];
+    /* BUILD INSIGHTS MODEL (USES account_insights WHEN PRESENT, FALLS BACK TO ITEMS) */
+    function buildPerformanceModel(data) {
+      const ai = data.account_insights || null;
+      const items = Array.isArray(data.items) ? data.items : [];
+      const followersTotal = data.profile && typeof data.profile.followers_count === "number"
+        ? data.profile.followers_count
+        : 0;
+
+      let fallbackViews = 0;
+      let fallbackReach = 0;
+      let fallbackInteractions = 0;
+      const fbViewsType = { STORY: 0, FEED: 0, REEL: 0, LIVE: 0 };
+      const fbInterType = {
+        all: { STORY: 0, FEED: 0, REEL: 0, LIVE: 0 },
+        likes: { STORY: 0, FEED: 0, REEL: 0, LIVE: 0 },
+        comments: { STORY: 0, FEED: 0, REEL: 0, LIVE: 0 },
+        shares: { STORY: 0, FEED: 0, REEL: 0, LIVE: 0 },
+        saves: { STORY: 0, FEED: 0, REEL: 0, LIVE: 0 },
+        reposts: { STORY: 0, FEED: 0, REEL: 0, LIVE: 0 }
+      };
+      let nfWeighted = 0;
+      let nfWeightBase = 0;
+
+      for (const it of items) {
+        const m = it.metrics || {};
+        const v = Number(m.views || 0);
+        const r = Number(m.reach || 0);
+        const lk = Number(m.likes || 0);
+        const cm = Number(m.comments || 0);
+        const sh = Number(m.shares || 0);
+        const sv = Number(m.saves || 0);
+        const rp = Number(m.reposts || 0);
+        const inter = lk + cm + sh + sv + rp;
+
+        fallbackViews += v;
+        fallbackReach += r;
+        fallbackInteractions += inter;
+
+        const bucket = it.media_product_type === "REELS" ? "REEL" : "FEED";
+        fbViewsType[bucket] += v;
+        fbInterType.all[bucket] += inter;
+        fbInterType.likes[bucket] += lk;
+        fbInterType.comments[bucket] += cm;
+        fbInterType.shares[bucket] += sh;
+        fbInterType.saves[bucket] += sv;
+        fbInterType.reposts[bucket] += rp;
+
+        const nfPct = it.app_highlights && typeof it.app_highlights.non_follower_pct === "number"
+          ? it.app_highlights.non_follower_pct
+          : null;
+        if (nfPct !== null && v > 0) {
+          nfWeighted += v * (nfPct / 100);
+          nfWeightBase += v;
+        }
       }
-      const dates = [];
-      const maxSteps = 366;
-      let cur = d0.getTime();
-      const end = d1.getTime();
-      while (cur <= end && dates.length < maxSteps) {
-        dates.push(new Date(cur).toISOString().slice(0, 10));
-        cur += 86400000;
+
+      const estNonFollowerRatio = nfWeightBase > 0 ? Math.min(1, Math.max(0, nfWeighted / nfWeightBase)) : 0.35;
+
+      let dailyAll = [];
+      if (ai && Array.isArray(ai.daily) && ai.daily.length) {
+        dailyAll = ai.daily.map(d => ({
+          date: d.date,
+          views: Number(d.views || 0),
+          reach: Number(d.reach || 0),
+          followers_gained: Number(d.followers_gained || 0)
+        }));
+      } else {
+        const byDate = new Map();
+        for (const it of items) {
+          const d = it.published_date || String(data.synced_at || "").slice(0, 10);
+          if (!d) continue;
+          const m = it.metrics || {};
+          const cur = byDate.get(d) || { date: d, views: 0, reach: 0, followers_gained: 0 };
+          cur.views += Number(m.views || 0);
+          cur.reach += Number(m.reach || 0);
+          byDate.set(d, cur);
+        }
+        dailyAll = Array.from(byDate.values()).sort((a, b) => a.date.localeCompare(b.date));
       }
-      return dates;
+
+      const sliceCount = Math.max(1, Number(perfState.days || 30));
+      const daily = dailyAll.length > sliceCount ? dailyAll.slice(-sliceCount) : dailyAll;
+
+      const sumDailyViews = daily.reduce((s, d) => s + d.views, 0);
+      const sumDailyReach = daily.reduce((s, d) => s + d.reach, 0);
+      const sumDailyFollowers = daily.reduce((s, d) => s + d.followers_gained, 0);
+
+      const viewsByTypeRaw = (ai && ai.views_by_type && Object.keys(ai.views_by_type).length)
+        ? ai.views_by_type
+        : fbViewsType;
+
+      const sumViewsByType = Object.values(viewsByTypeRaw).reduce((a, b) => a + Number(b || 0), 0);
+      const viewsTotal = sumViewsByType > 0 ? sumViewsByType : (sumDailyViews > 0 ? sumDailyViews : fallbackViews);
+      const reachTotal = sumDailyReach > 0 ? sumDailyReach : fallbackReach;
+
+      const interByTypeRaw = (ai && ai.interactions_by_type) ? ai.interactions_by_type : fbInterType;
+      const allInterObj = interByTypeRaw.all || fbInterType.all;
+      const sumInterAll = Object.values(allInterObj).reduce((a, b) => a + Number(b || 0), 0);
+      const interactionsTotal = sumInterAll > 0 ? sumInterAll : fallbackInteractions;
+
+      let viewFollowerRatio = 1 - estNonFollowerRatio;
+      if (ai && ai.views_follow_split) {
+        const f = Number(ai.views_follow_split.FOLLOWER || 0);
+        const nf = Number(ai.views_follow_split.NON_FOLLOWER || 0);
+        if (f + nf > 0) viewFollowerRatio = f / (f + nf);
+      }
+
+      let interFollowerRatio = viewFollowerRatio;
+      if (ai && ai.interactions_follow_split) {
+        const f = Number(ai.interactions_follow_split.FOLLOWER || 0);
+        const nf = Number(ai.interactions_follow_split.NON_FOLLOWER || 0);
+        if (f + nf > 0) interFollowerRatio = f / (f + nf);
+      }
+
+      const prev30 = (ai && ai.prev_30) || {};
+      function pctDelta(cur, prev) {
+        if (!prev || prev <= 0) return null;
+        const pct = ((cur - prev) / prev) * 100;
+        const sign = pct >= 0 ? "+" : "";
+        return { text: `${sign}${pct.toFixed(1)}% vs. prior 30d`, isNeg: pct < 0 };
+      }
+
+      return {
+        hasAccountInsights: Boolean(ai),
+        daily,
+        kpis: {
+          views: {
+            label: "Views",
+            value: viewsTotal,
+            delta: perfState.days === 30 ? pctDelta(viewsTotal, prev30.views) : null
+          },
+          reach: {
+            label: "Viewers",
+            value: reachTotal,
+            delta: perfState.days === 30 ? pctDelta(reachTotal, prev30.reach) : null
+          },
+          interactions: {
+            label: "Interactions",
+            value: interactionsTotal,
+            delta: perfState.days === 30 ? pctDelta(interactionsTotal, prev30.interactions) : null
+          },
+          followers: {
+            label: "Followers",
+            value: followersTotal,
+            delta: sumDailyFollowers > 0 ? { text: `+${sumDailyFollowers.toLocaleString()} in ${perfState.days}d`, isNeg: false } : null
+          }
+        },
+        viewsByType: viewsByTypeRaw,
+        viewFollowerRatio,
+        interactionsByType: interByTypeRaw,
+        interFollowerRatio,
+        profileActivity: (ai && ai.profile_activity) || null
+      };
     }
 
-    /* 1. PER-POST GROWTH TIMELINE: DAY 0 (0) -> TODAY -> DAILY POINTS */
+    function normalizeTypeBuckets(rawObj) {
+      const map = rawObj || {};
+      return [
+        { key: "STORY", label: "Stories", val: Number(map.STORY || map.STORIES || 0) },
+        { key: "FEED", label: "Posts", val: Number(map.FEED || map.POST || map.POSTS || 0) },
+        { key: "REEL", label: "Reels", val: Number(map.REEL || map.REELS || 0) },
+        { key: "LIVE", label: "Live videos", val: Number(map.LIVE || 0) }
+      ];
+    }
+
+    function renderStackedBarsHtml(buckets, followerRatio) {
+      const maxVal = Math.max(1, ...buckets.map(b => b.val));
+      return `<div class="bar-list">${buckets.map(b => {
+        const totalPct = b.val > 0 ? Math.max(3, (b.val / maxVal) * 100) : 0;
+        const fPct = totalPct * followerRatio;
+        const nfPct = totalPct * (1 - followerRatio);
+        return `
+          <div class="bar-row">
+            <div class="bar-label">${escapeHtml(b.label)}</div>
+            <div class="bar-track-wrap">
+              <div class="bar-track">
+                ${fPct > 0 ? `<div class="bar-seg-follower" style="width:${fPct.toFixed(1)}%"></div>` : ""}
+                ${nfPct > 0 ? `<div class="bar-seg-nonfollower" style="width:${nfPct.toFixed(1)}%"></div>` : ""}
+              </div>
+              <div class="bar-num">${fmtCompact(b.val)}</div>
+            </div>
+          </div>`;
+      }).join("")}</div>`;
+    }
+
+    /* MAIN PERFORMANCE INSIGHTS MOUNT */
+    function setupPerformanceSection(data) {
+      const container = document.getElementById("perf-mount");
+      if (!container) return;
+
+      const model = buildPerformanceModel(data);
+      const pts = model.daily;
+      const activeMetric = perfState.metric;
+
+      const seriesKey = activeMetric === "followers" ? "followers_gained" : (activeMetric === "reach" ? "reach" : "views");
+      const chartSubText = activeMetric === "interactions"
+        ? "Showing daily Views trend · See Interactions breakdown by content type below"
+        : (model.hasAccountInsights
+            ? "Account-wide Insights including Stories, Posts & Reels"
+            : "Catalog Insights");
+
+      const W = 1040;
+      const H = 265;
+      const pad = { top: 44, right: 26, bottom: 38, left: 56 };
+      const plotW = W - pad.left - pad.right;
+      const plotH = H - pad.top - pad.bottom;
+
+      let maxVal = 0;
+      let peakIdx = 0;
+      pts.forEach((pt, idx) => {
+        const v = Number(pt[seriesKey] || 0);
+        if (v >= maxVal) {
+          maxVal = v;
+          peakIdx = idx;
+        }
+      });
+      const yMax = maxVal > 0 ? Math.ceil(maxVal * 1.12) : 10;
+
+      const xAt = idx => {
+        if (pts.length <= 1) return pad.left + plotW / 2;
+        return pad.left + (idx / (pts.length - 1)) * plotW;
+      };
+      const yAt = val => {
+        const ratio = Math.min(1, Math.max(0, Number(val || 0) / yMax));
+        return pad.top + plotH - ratio * plotH;
+      };
+
+      let gridSvg = "";
+      [0, 0.5, 1].forEach(frac => {
+        const y = pad.top + plotH * (1 - frac);
+        const label = fmtCompact(Math.round(yMax * frac));
+        gridSvg += `<line x1="${pad.left}" y1="${y}" x2="${W - pad.right}" y2="${y}" stroke="#262b36" stroke-dasharray="3 3" />`;
+        gridSvg += `<text x="${pad.left - 10}" y="${y + 4}" text-anchor="end" fill="#9ca3af" font-size="11">${label}</text>`;
+      });
+
+      let xLabelsSvg = "";
+      if (pts.length) {
+        const labelIndices = pts.length <= 2
+          ? pts.map((_, i) => i)
+          : [0, Math.floor((pts.length - 1) / 2), pts.length - 1];
+        const uniqueIdx = Array.from(new Set(labelIndices));
+        uniqueIdx.forEach(idx => {
+          const x = xAt(idx);
+          const anchor = idx === 0 ? "start" : (idx === pts.length - 1 ? "end" : "middle");
+          xLabelsSvg += `<text x="${x}" y="${H - 10}" text-anchor="${anchor}" fill="#9ca3af" font-size="11">${escapeHtml(pts[idx].date.slice(5))}</text>`;
+        });
+      }
+
+      let lineSvg = "";
+      let peakBadgeSvg = "";
+      if (pts.length) {
+        const coords = pts.map((pt, idx) => `${xAt(idx).toFixed(1)},${yAt(pt[seriesKey]).toFixed(1)}`);
+        if (pts.length > 1) {
+          const areaCoords = [
+            `${xAt(0).toFixed(1)},${(pad.top + plotH).toFixed(1)}`,
+            ...coords,
+            `${xAt(pts.length - 1).toFixed(1)},${(pad.top + plotH).toFixed(1)}`
+          ];
+          lineSvg += `
+            <defs>
+              <linearGradient id="igPinkGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#d946ef" stop-opacity="0.28" />
+                <stop offset="100%" stop-color="#d946ef" stop-opacity="0.0" />
+              </linearGradient>
+            </defs>
+            <polygon fill="url(#igPinkGrad)" points="${areaCoords.join(" ")}" />
+            <polyline fill="none" stroke="#d946ef" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" points="${coords.join(" ")}" />`;
+        } else {
+          lineSvg += `<circle cx="${xAt(0)}" cy="${yAt(pts[0][seriesKey])}" r="5" fill="#d946ef" />`;
+        }
+
+        const focusIdx = (perfState.hoverIdx !== null && pts[perfState.hoverIdx]) ? perfState.hoverIdx : peakIdx;
+        const fx = xAt(focusIdx);
+        const fy = yAt(pts[focusIdx][seriesKey]);
+        const fVal = fmtCompact(pts[focusIdx][seriesKey]);
+        const fDate = pts[focusIdx].date.slice(5);
+
+        const boxW = 92;
+        const boxH = 36;
+        const boxX = Math.max(pad.left, Math.min(W - pad.right - boxW, fx - boxW / 2));
+        const boxY = Math.max(4, fy - boxH - 10);
+
+        peakBadgeSvg = `
+          <line x1="${fx}" y1="${fy}" x2="${fx}" y2="${pad.top + plotH}" stroke="#6b7280" stroke-width="1" stroke-dasharray="4 3" />
+          <circle cx="${fx}" cy="${fy}" r="4.5" fill="#f0abfc" stroke="#0f1115" stroke-width="1.5" />
+          <rect x="${boxX}" y="${boxY}" width="${boxW}" height="${boxH}" rx="8" fill="#232733" stroke="#374151" />
+          <text x="${boxX + boxW / 2}" y="${boxY + 15}" text-anchor="middle" fill="#f3f4f6" font-size="12" font-weight="700">${escapeHtml(fVal)}</text>
+          <text x="${boxX + boxW / 2}" y="${boxY + 29}" text-anchor="middle" fill="#9ca3af" font-size="10">${escapeHtml(fDate)}</text>`;
+      }
+
+      const activeInterBuckets = normalizeTypeBuckets(
+        model.interactionsByType[perfState.interactionTab] || model.interactionsByType.all
+      );
+
+      const profileActHtml = model.profileActivity
+        ? `
+          <div class="bd-card">
+            <h3 class="bd-title">Profile activity</h3>
+            <div class="act-list">
+              <div class="act-row">
+                <div class="act-left"><span class="act-icon">👤</span><span>Profile visits</span></div>
+                <div class="act-val">${Number(model.profileActivity.profile_visits || 0).toLocaleString()}</div>
+              </div>
+              <div class="act-row">
+                <div class="act-left"><span class="act-icon">🔗</span><span>Bio link taps</span></div>
+                <div class="act-val">${Number(model.profileActivity.bio_link_taps || 0).toLocaleString()}</div>
+              </div>
+              <div class="act-row">
+                <div class="act-left"><span class="act-icon">🏪</span><span>Business address taps</span></div>
+                <div class="act-val">${Number(model.profileActivity.business_address_taps || 0).toLocaleString()}</div>
+              </div>
+            </div>
+          </div>`
+        : "";
+
+      container.innerHTML = `
+        <div class="chart-panel">
+          <div class="chart-top">
+            <div>
+              <div class="chart-title">All content · Performance</div>
+              <div class="chart-sub">${escapeHtml(chartSubText)}</div>
+            </div>
+            <div class="controls">
+              <select id="perf-days-select" class="mode-select" aria-label="Time window">
+                <option value="30" ${perfState.days === 30 ? "selected" : ""}>Last 30 days</option>
+                <option value="14" ${perfState.days === 14 ? "selected" : ""}>Last 14 days</option>
+                <option value="7" ${perfState.days === 7 ? "selected" : ""}>Last 7 days</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="kpi-strip">
+            ${["views", "reach", "interactions", "followers"].map(k => {
+              const item = model.kpis[k];
+              const isAct = activeMetric === k;
+              const deltaHtml = item.delta
+                ? `<div class="kpi-delta ${item.delta.isNeg ? "neg" : ""}">${escapeHtml(item.delta.text)}</div>`
+                : `<div class="kpi-delta neutral">${k === "followers" ? "Current total" : `Last ${perfState.days} days`}</div>`;
+              return `
+                <button type="button" class="kpi-card ${isAct ? "active" : ""}" data-kpi="${k}">
+                  <div class="kpi-name">${escapeHtml(item.label)}</div>
+                  <div class="kpi-val">${Number(item.value || 0).toLocaleString()}</div>
+                  ${deltaHtml}
+                </button>`;
+            }).join("")}
+          </div>
+
+          <div class="chart-stage">
+            <svg id="perf-line-svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">
+              ${gridSvg}
+              ${xLabelsSvg}
+              ${lineSvg}
+              ${peakBadgeSvg}
+            </svg>
+          </div>
+        </div>
+
+        <div class="breakdown-grid">
+          <div class="bd-card">
+            <h3 class="bd-title">Views by content type</h3>
+            <div class="legend-row">
+              <span class="legend-item"><span class="leg-dot" style="background:var(--pink)"></span>Followers</span>
+              <span class="legend-item"><span class="leg-dot" style="background:var(--pink-soft)"></span>Non-followers</span>
+            </div>
+            ${renderStackedBarsHtml(normalizeTypeBuckets(model.viewsByType), model.viewFollowerRatio)}
+          </div>
+
+          <div class="bd-card">
+            <h3 class="bd-title">Interactions by content type</h3>
+            <div class="filter-pills">
+              ${[
+                { k: "all", label: "All" },
+                { k: "likes", label: "Likes" },
+                { k: "comments", label: "Comments" },
+                { k: "shares", label: "Shares" },
+                { k: "saves", label: "Saves" },
+                { k: "reposts", label: "Reposts" }
+              ].map(t => `
+                <button type="button" class="fpill ${perfState.interactionTab === t.k ? "active" : ""}" data-itab="${t.k}">
+                  ${escapeHtml(t.label)}
+                </button>`).join("")}
+            </div>
+            <div class="legend-row">
+              <span class="legend-item"><span class="leg-dot" style="background:var(--pink)"></span>Followers</span>
+              <span class="legend-item"><span class="leg-dot" style="background:var(--pink-soft)"></span>Non-followers</span>
+            </div>
+            ${renderStackedBarsHtml(activeInterBuckets, model.interFollowerRatio)}
+          </div>
+
+          ${profileActHtml}
+        </div>`;
+
+      container.querySelectorAll("[data-kpi]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          perfState.metric = btn.getAttribute("data-kpi");
+          perfState.hoverIdx = null;
+          setupPerformanceSection(data);
+        });
+      });
+
+      container.querySelectorAll("[data-itab]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          perfState.interactionTab = btn.getAttribute("data-itab");
+          setupPerformanceSection(data);
+        });
+      });
+
+      const daysSel = document.getElementById("perf-days-select");
+      if (daysSel) {
+        daysSel.addEventListener("change", e => {
+          perfState.days = Number(e.target.value);
+          perfState.hoverIdx = null;
+          setupPerformanceSection(data);
+        });
+      }
+
+      const svg = document.getElementById("perf-line-svg");
+      if (svg && pts.length > 1) {
+        const idxFromEvt = evt => {
+          const rect = svg.getBoundingClientRect();
+          const relX = ((evt.clientX - rect.left) / rect.width) * W;
+          const clamped = Math.max(pad.left, Math.min(W - pad.right, relX));
+          return Math.round(((clamped - pad.left) / plotW) * (pts.length - 1));
+        };
+        svg.addEventListener("mousemove", evt => {
+          const next = idxFromEvt(evt);
+          if (next !== perfState.hoverIdx) {
+            perfState.hoverIdx = next;
+            setupPerformanceSection(data);
+          }
+        });
+        svg.addEventListener("touchstart", e => {
+          perfState.hoverIdx = idxFromEvt(e.touches[0]);
+          setupPerformanceSection(data);
+        }, { passive: true });
+        svg.addEventListener("mouseleave", () => {
+          perfState.hoverIdx = null;
+          setupPerformanceSection(data);
+        });
+      }
+    }
+
+    /* PER-POST GROWTH TIMELINE: DAY 0 (0) -> TODAY -> DAILY POINTS */
     function setupPostTimelineChart(item) {
       const container = document.getElementById("post-timeline-mount");
       if (!container) return;
@@ -667,10 +1272,8 @@
 
       function getPoints() {
         if (state.growthMode === "cumulative") return baseSeries;
-
         const tracked = baseSeries[0]?.isAnchor ? baseSeries.slice(1) : baseSeries;
         if (tracked.length <= 1) return tracked;
-
         return tracked.map((pt, idx) => {
           if (idx === 0) return { ...pt, isBaseline: true };
           const prev = tracked[idx - 1];
@@ -711,11 +1314,7 @@
         const maxLeft = calcMax(leftSeries.length ? leftSeries : visibleSeries);
         const maxRight = calcMax(rightSeries);
 
-        const xAt = idx => {
-          if (pts.length <= 1) return pad.left + plotW / 2;
-          return pad.left + (idx / (pts.length - 1)) * plotW;
-        };
-
+        const xAt = idx => pts.length <= 1 ? pad.left + plotW / 2 : pad.left + (idx / (pts.length - 1)) * plotW;
         const yAt = (val, axis) => {
           const max = (state.dualAxis && axis === "right") ? maxRight : maxLeft;
           const ratio = Math.min(1, Math.max(0, Number(val || 0) / max));
@@ -801,8 +1400,7 @@
           const rect = svg.getBoundingClientRect();
           const relX = ((evt.clientX - rect.left) / rect.width) * W;
           const clamped = Math.max(pad.left, Math.min(W - pad.right, relX));
-          const ratio = (clamped - pad.left) / plotW;
-          return Math.round(ratio * (pts.length - 1));
+          return Math.round(((clamped - pad.left) / plotW) * (pts.length - 1));
         };
 
         svg.addEventListener("mousemove", evt => {
@@ -873,351 +1471,6 @@
       renderChart();
     }
 
-    /* 2. OVERVIEW CUMULATIVE / DAILY INSIGHTS CHART */
-    function setupOverviewChart(items, syncedAt) {
-      const container = document.getElementById("timeline-mount");
-      if (!container) return;
-
-      const state = overviewChartState;
-      const syncDate = syncedAt ? String(syncedAt).slice(0, 10) : new Date().toISOString().slice(0, 10);
-
-      function getPoints() {
-        const filtered = items.filter(it => {
-          if (state.filter === "REELS") return it.media_product_type === "REELS";
-          if (state.filter === "FEED") return it.media_product_type !== "REELS";
-          return true;
-        });
-
-        if (!filtered.length) return [];
-
-        let minDate = syncDate;
-        let maxDate = syncDate;
-        let firstTrackedDate = null;
-
-        const normalizedItems = filtered.map(it => {
-          const mNow = it.metrics || {};
-          const byDate = new Map();
-
-          if (Array.isArray(it.timeline)) {
-            for (const row of it.timeline) {
-              if (!row.date) continue;
-              const vals = {
-                views: Number(row.views || 0),
-                reach: Number(row.reach || 0),
-                likes: Number(row.likes || 0),
-                saves: Number(row.saves || 0)
-              };
-              byDate.set(row.date, vals);
-              if (row.date < minDate) minDate = row.date;
-              if (row.date > maxDate) maxDate = row.date;
-              if ((vals.views > 0 || vals.reach > 0 || vals.likes > 0 || vals.saves > 0) &&
-                  (!firstTrackedDate || row.date < firstTrackedDate)) {
-                firstTrackedDate = row.date;
-              }
-            }
-          }
-
-          const pub = it.published_date || "";
-          if (pub) {
-            if (pub < minDate) minDate = pub;
-            if (!byDate.has(pub)) {
-              byDate.set(pub, { views: 0, reach: 0, likes: 0, saves: 0 });
-            }
-          }
-
-          const latestVals = {
-            views: Number(mNow.views || 0),
-            reach: Number(mNow.reach || 0),
-            likes: Number(mNow.likes || 0),
-            saves: Number(mNow.saves || 0)
-          };
-          byDate.set(syncDate, latestVals);
-          if ((latestVals.views > 0 || latestVals.reach > 0 || latestVals.likes > 0 || latestVals.saves > 0) &&
-              (!firstTrackedDate || syncDate < firstTrackedDate)) {
-            firstTrackedDate = syncDate;
-          }
-
-          const sortedDates = Array.from(byDate.keys()).sort();
-          return { pubDate: pub || sortedDates[0] || syncDate, byDate, sortedDates };
-        });
-
-        const allDates = enumerateDates(minDate, maxDate);
-        const pointers = normalizedItems.map(() => ({ idx: -1, last: { views: 0, reach: 0, likes: 0, saves: 0 } }));
-
-        const cumulativeSeries = allDates.map(d => {
-          let views = 0;
-          let reach = 0;
-          let likes = 0;
-          let saves = 0;
-          let activePosts = 0;
-
-          normalizedItems.forEach((ni, i) => {
-            if (d >= ni.pubDate) activePosts += 1;
-            const p = pointers[i];
-            while (p.idx + 1 < ni.sortedDates.length && ni.sortedDates[p.idx + 1] <= d) {
-              p.idx += 1;
-              p.last = ni.byDate.get(ni.sortedDates[p.idx]);
-            }
-            views += p.last.views;
-            reach += p.last.reach;
-            likes += p.last.likes;
-            saves += p.last.saves;
-          });
-
-          return {
-            date: d,
-            dateLabel: d.slice(5),
-            activePosts,
-            views,
-            reach,
-            likes,
-            saves,
-            isPreTracking: firstTrackedDate ? d < firstTrackedDate : false
-          };
-        });
-
-        let series = cumulativeSeries;
-        if (state.growthMode === "daily") {
-          const tracked = cumulativeSeries.filter(pt => !pt.isPreTracking);
-          const source = tracked.length ? tracked : cumulativeSeries;
-          series = source.map((pt, idx) => {
-            if (idx === 0) return { ...pt, isBaseline: true };
-            const prev = source[idx - 1];
-            return {
-              ...pt,
-              views: Math.max(0, pt.views - prev.views),
-              reach: Math.max(0, pt.reach - prev.reach),
-              likes: Math.max(0, pt.likes - prev.likes),
-              saves: Math.max(0, pt.saves - prev.saves)
-            };
-          });
-        }
-
-        if (state.rangeDays !== "all") {
-          const limit = Number(state.rangeDays);
-          if (limit > 0 && series.length > limit) {
-            series = series.slice(-limit);
-          }
-        }
-
-        return series;
-      }
-
-      function renderChart() {
-        const pts = getPoints();
-        const visibleSeries = SERIES_CONFIG.filter(s => state.active.has(s.key));
-
-        const W = 1040;
-        const H = 310;
-        const pad = { top: 24, right: state.dualAxis ? 62 : 24, bottom: 44, left: 62 };
-        const plotW = W - pad.left - pad.right;
-        const plotH = H - pad.top - pad.bottom;
-
-        const leftSeries = state.dualAxis ? visibleSeries.filter(s => s.axis === "left") : visibleSeries;
-        const rightSeries = state.dualAxis ? visibleSeries.filter(s => s.axis === "right") : [];
-
-        function calcMax(seriesList) {
-          let max = 0;
-          for (const pt of pts) {
-            for (const s of seriesList) {
-              const v = Number(pt[s.key] || 0);
-              if (v > max) max = v;
-            }
-          }
-          return max > 0 ? Math.ceil(max * 1.12) : 10;
-        }
-
-        const maxLeft = calcMax(leftSeries.length ? leftSeries : visibleSeries);
-        const maxRight = calcMax(rightSeries);
-
-        const xAt = idx => {
-          if (pts.length <= 1) return pad.left + plotW / 2;
-          return pad.left + (idx / (pts.length - 1)) * plotW;
-        };
-
-        const yAt = (val, axis) => {
-          const max = (state.dualAxis && axis === "right") ? maxRight : maxLeft;
-          const ratio = Math.min(1, Math.max(0, Number(val || 0) / max));
-          return pad.top + plotH - ratio * plotH;
-        };
-
-        let gridSvg = "";
-        for (let i = 0; i <= 4; i++) {
-          const y = pad.top + (plotH / 4) * i;
-          const leftVal = Math.round(maxLeft * (1 - i / 4)).toLocaleString();
-          gridSvg += `<line x1="${pad.left}" y1="${y}" x2="${W - pad.right}" y2="${y}" stroke="#262b36" stroke-dasharray="3 3" />`;
-          gridSvg += `<text x="${pad.left - 8}" y="${y + 4}" text-anchor="end" fill="#9ca3af" font-size="11">${leftVal}</text>`;
-          if (state.dualAxis && rightSeries.length) {
-            const rightVal = Math.round(maxRight * (1 - i / 4)).toLocaleString();
-            gridSvg += `<text x="${W - pad.right + 8}" y="${y + 4}" text-anchor="start" fill="#f472b6" font-size="11">${rightVal}</text>`;
-          }
-        }
-
-        let xLabelsSvg = "";
-        const step = Math.max(1, Math.ceil(pts.length / 7));
-        pts.forEach((pt, idx) => {
-          if (idx % step === 0 || idx === pts.length - 1) {
-            const x = xAt(idx);
-            xLabelsSvg += `<text x="${x}" y="${H - 14}" text-anchor="middle" fill="#9ca3af" font-size="11">${escapeHtml(pt.dateLabel)}</text>`;
-          }
-        });
-
-        let linesSvg = "";
-        if (pts.length) {
-          for (const s of visibleSeries) {
-            const coords = pts.map((pt, idx) => `${xAt(idx).toFixed(1)},${yAt(pt[s.key], s.axis).toFixed(1)}`);
-            if (pts.length > 1) {
-              linesSvg += `<polyline fill="none" stroke="${s.color}" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" points="${coords.join(" ")}" />`;
-            }
-            pts.forEach((pt, idx) => {
-              const cx = xAt(idx).toFixed(1);
-              const cy = yAt(pt[s.key], s.axis).toFixed(1);
-              const r = (pts.length === 1 || state.hoverIdx === idx) ? 5.5 : 3.6;
-              linesSvg += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${s.color}" stroke="#0f1115" stroke-width="1.5" />`;
-            });
-          }
-        }
-
-        let hoverLineSvg = "";
-        if (state.hoverIdx !== null && pts[state.hoverIdx]) {
-          const hx = xAt(state.hoverIdx);
-          hoverLineSvg = `<line x1="${hx}" y1="${pad.top}" x2="${hx}" y2="${pad.top + plotH}" stroke="#6b7280" stroke-width="1" stroke-dasharray="4 3" />`;
-        }
-
-        const stage = container.querySelector(".chart-stage");
-        stage.innerHTML = `
-          <div id="chart-tooltip" class="tooltip"></div>
-          <svg id="timeline-svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">
-            ${gridSvg}
-            ${xLabelsSvg}
-            ${hoverLineSvg}
-            ${linesSvg}
-          </svg>`;
-
-        const tooltip = document.getElementById("chart-tooltip");
-        if (state.hoverIdx !== null && pts[state.hoverIdx]) {
-          const pt = pts[state.hoverIdx];
-          const isDailyGain = state.growthMode === "daily" && !pt.isBaseline;
-          const prefix = isDailyGain ? "+" : "";
-          const rows = visibleSeries.map(s => `
-            <div class="tt-row">
-              <span style="color:${s.color}">● ${s.label}</span>
-              <strong>${prefix}${Number(pt[s.key] || 0).toLocaleString()}</strong>
-            </div>`).join("");
-          tooltip.innerHTML = `
-            <div class="tt-date">${escapeHtml(pt.date)} · ${pt.activePosts} active post${pt.activePosts === 1 ? "" : "s"}</div>
-            <div class="tt-name">${isDailyGain ? "Daily Gain" : (pt.isBaseline ? "Tracking Baseline" : "Cumulative Total")}</div>
-            ${rows || `<div class="tt-date">Enable at least one metric above</div>`}`;
-          tooltip.classList.add("visible");
-          const xPct = pts.length > 1 ? state.hoverIdx / (pts.length - 1) : 0.2;
-          tooltip.style.left = xPct > 0.62 ? "auto" : "16px";
-          tooltip.style.right = xPct > 0.62 ? "16px" : "auto";
-        }
-
-        const svg = document.getElementById("timeline-svg");
-        const indexFromEvent = evt => {
-          if (!pts.length) return null;
-          const rect = svg.getBoundingClientRect();
-          const relX = ((evt.clientX - rect.left) / rect.width) * W;
-          const clamped = Math.max(pad.left, Math.min(W - pad.right, relX));
-          const ratio = pts.length > 1 ? (clamped - pad.left) / plotW : 0;
-          return Math.round(ratio * (pts.length - 1));
-        };
-
-        svg.addEventListener("mousemove", evt => {
-          const nextIdx = indexFromEvent(evt);
-          if (nextIdx !== null && nextIdx !== state.hoverIdx) {
-            state.hoverIdx = nextIdx;
-            renderChart();
-          }
-        });
-        svg.addEventListener("touchstart", e => {
-          const nextIdx = indexFromEvent(e.touches[0]);
-          if (nextIdx !== null) {
-            state.hoverIdx = nextIdx;
-            renderChart();
-          }
-        }, { passive: true });
-        svg.addEventListener("mouseleave", () => {
-          state.hoverIdx = null;
-          renderChart();
-        });
-      }
-
-      container.innerHTML = `
-        <div class="chart-top">
-          <div>
-            <div class="chart-title">Insights Overview (Per Day)</div>
-            <div class="chart-sub">Daily cumulative totals and daily gains across your posts</div>
-          </div>
-          <div class="controls">
-            ${SERIES_CONFIG.map(s => `
-              <button type="button" class="series-btn ${state.active.has(s.key) ? "" : "off"}" data-series="${s.key}">
-                <span class="dot" style="background:${s.color}"></span>${s.label}
-              </button>`).join("")}
-            <select id="overview-growth-mode" class="mode-select" aria-label="Growth display mode">
-              <option value="cumulative" ${state.growthMode === "cumulative" ? "selected" : ""}>Cumulative (Total)</option>
-              <option value="daily" ${state.growthMode === "daily" ? "selected" : ""}>Daily Gain (+ / day)</option>
-            </select>
-            <select id="overview-range-mode" class="mode-select" aria-label="Date range">
-              <option value="all" ${state.rangeDays === "all" ? "selected" : ""}>All Time</option>
-              <option value="7" ${state.rangeDays === "7" ? "selected" : ""}>Last 7 Days</option>
-              <option value="14" ${state.rangeDays === "14" ? "selected" : ""}>Last 14 Days</option>
-              <option value="30" ${state.rangeDays === "30" ? "selected" : ""}>Last 30 Days</option>
-            </select>
-            <select id="filter-type" class="mode-select" aria-label="Filter format">
-              <option value="ALL" ${state.filter === "ALL" ? "selected" : ""}>All Formats</option>
-              <option value="REELS" ${state.filter === "REELS" ? "selected" : ""}>Reels Only</option>
-              <option value="FEED" ${state.filter === "FEED" ? "selected" : ""}>Feed & Carousels</option>
-            </select>
-            <select id="scale-mode" class="mode-select" aria-label="Axis scale">
-              <option value="dual" ${state.dualAxis ? "selected" : ""}>Dual Axis (Recommended)</option>
-              <option value="single" ${!state.dualAxis ? "selected" : ""}>Single Shared Axis</option>
-            </select>
-          </div>
-        </div>
-        <div class="chart-stage"></div>`;
-
-      container.querySelectorAll("[data-series]").forEach(btn => {
-        btn.addEventListener("click", () => {
-          const k = btn.getAttribute("data-series");
-          if (state.active.has(k)) {
-            state.active.delete(k);
-            btn.classList.add("off");
-          } else {
-            state.active.add(k);
-            btn.classList.remove("off");
-          }
-          renderChart();
-        });
-      });
-
-      document.getElementById("overview-growth-mode").addEventListener("change", e => {
-        state.growthMode = e.target.value;
-        state.hoverIdx = null;
-        renderChart();
-      });
-
-      document.getElementById("overview-range-mode").addEventListener("change", e => {
-        state.rangeDays = e.target.value;
-        state.hoverIdx = null;
-        renderChart();
-      });
-
-      document.getElementById("filter-type").addEventListener("change", e => {
-        state.filter = e.target.value;
-        state.hoverIdx = null;
-        renderChart();
-      });
-
-      document.getElementById("scale-mode").addEventListener("change", e => {
-        state.dualAxis = e.target.value === "dual";
-        renderChart();
-      });
-
-      renderChart();
-    }
-
     function renderSinglePost(root, key, data, postIndex) {
       const items = data.items;
       const item = items[postIndex];
@@ -1246,7 +1499,7 @@
       }
 
       const postChartHtml = data.show_metrics
-        ? `<section id="post-timeline-mount" class="chart-panel"></section>`
+        ? `<section id="post-timeline-mount" class="chart-panel" style="margin-bottom:24px;"></section>`
         : "";
 
       const navBarHtml = isSingleShare
@@ -1356,30 +1609,9 @@
           </section>`
         : "";
 
-      let summaryHtml = "";
-      let chartShellHtml = "";
-      if (data.show_metrics && data.items.length) {
-        const totals = data.items.reduce((acc, it) => {
-          const m = it.metrics || {};
-          acc.views += m.views || 0;
-          acc.reach += m.reach || 0;
-          acc.likes += m.likes || 0;
-          acc.saves += m.saves || 0;
-          acc.shares += m.shares || 0;
-          return acc;
-        }, { views: 0, reach: 0, likes: 0, saves: 0, shares: 0 });
-
-        summaryHtml = `
-          <section class="summary">
-            <div class="stat-box"><div class="stat-label">Items</div><div class="stat-val" data-counter="items">${data.items.length}</div></div>
-            <div class="stat-box"><div class="stat-label">Total Views</div><div class="stat-val" data-counter="views">${totals.views.toLocaleString()}</div></div>
-            <div class="stat-box"><div class="stat-label">Total Viewers (Reach)</div><div class="stat-val" data-counter="reach">${totals.reach.toLocaleString()}</div></div>
-            <div class="stat-box"><div class="stat-label">Likes</div><div class="stat-val" data-counter="likes">${totals.likes.toLocaleString()}</div></div>
-            <div class="stat-box"><div class="stat-label">Saves & Shares</div><div class="stat-val" data-counter="savesShares">${(totals.saves + totals.shares).toLocaleString()}</div></div>
-          </section>`;
-
-        chartShellHtml = `<section id="timeline-mount" class="chart-panel"></section>`;
-      }
+      const perfShellHtml = data.show_metrics
+        ? `<section id="perf-mount" class="perf-section"></section>`
+        : "";
 
       const cardsHtml = data.items.map(item => {
         const postUrl = buildUrl(key, item.media_id);
@@ -1422,12 +1654,15 @@
       root.innerHTML = `
         ${renderHeader(data)}
         ${followerHeroHtml}
-        ${summaryHtml}
-        ${chartShellHtml}
+        ${perfShellHtml}
+        <div class="section-head">
+          <h2>Published Posts & Reels</h2>
+          <span>${data.items.length} item${data.items.length === 1 ? "" : "s"} · Click any post for Day 0 → Today growth</span>
+        </div>
         <section class="grid">${cardsHtml}</section>`;
 
-      if (data.show_metrics && data.items.length) {
-        setupOverviewChart(data.items, data.synced_at);
+      if (data.show_metrics) {
+        setupPerformanceSection(data);
       }
     }
 
@@ -1454,21 +1689,6 @@
         map.followers = data.profile.followers_count;
       }
       const items = Array.isArray(data.items) ? data.items : [];
-      map.items = items.length;
-      const totals = items.reduce((acc, it) => {
-        const m = it.metrics || {};
-        acc.views += m.views || 0;
-        acc.reach += m.reach || 0;
-        acc.likes += m.likes || 0;
-        acc.saves += m.saves || 0;
-        acc.shares += m.shares || 0;
-        return acc;
-      }, { views: 0, reach: 0, likes: 0, saves: 0, shares: 0 });
-      map.views = totals.views;
-      map.reach = totals.reach;
-      map.likes = totals.likes;
-      map.savesShares = totals.saves + totals.shares;
-
       const activeItem = data.is_single_post
         ? items[0]
         : (postId ? items.find(it => it.media_id === postId) : null);
@@ -1569,7 +1789,6 @@
           }
         }
       } catch (_) {
-        // Ignore transient network hiccups during background polling
       } finally {
         appState.isChecking = false;
         const finalBtn = document.getElementById("manual-refresh-btn");
