@@ -237,7 +237,7 @@
     "2026-12-18": {
       "comments": 19,
       "likes": 175,
-      "reach": 1501,
+      "reach": 1503,
       "saves": 2,
       "shares": 5,
       "views": 3104
@@ -820,17 +820,17 @@
     "profile_activity": {
       "bio_link_taps": 0,
       "business_address_taps": 0,
-      "profile_visits": 4410
+      "profile_visits": 4412
     },
     "views_by_type": {
-      "CAROUSEL_CONTAINER": 4835,
-      "POST": 2953,
+      "CAROUSEL_CONTAINER": 4836,
+      "POST": 2955,
       "REEL": 5644,
-      "STORY": 33189
+      "STORY": 33231
     },
     "views_follow_split": {
-      "FOLLOWER": 31858,
-      "NON_FOLLOWER": 14762,
+      "FOLLOWER": 31891,
+      "NON_FOLLOWER": 14774,
       "UNKNOWN": 1
     }
   },
