@@ -670,7 +670,7 @@
       "all": {
         "POST": 551,
         "REEL": 338,
-        "STORY": 3372
+        "STORY": 3373
       },
       "comments": {
         "POST": 44,
@@ -679,7 +679,7 @@
       "likes": {
         "POST": 477,
         "REEL": 311,
-        "STORY": 3165
+        "STORY": 3166
       },
       "reposts": {},
       "saves": {
@@ -693,7 +693,7 @@
       }
     },
     "interactions_follow_split": {
-      "FOLLOWER": 3975,
+      "FOLLOWER": 3976,
       "NON_FOLLOWER": 286
     },
     "prev_30": {
@@ -704,17 +704,17 @@
     "profile_activity": {
       "bio_link_taps": 0,
       "business_address_taps": 0,
-      "profile_visits": 4488
+      "profile_visits": 4489
     },
     "views_by_type": {
       "CAROUSEL_CONTAINER": 4912,
-      "POST": 2941,
-      "REEL": 5677,
-      "STORY": 31830
+      "POST": 2942,
+      "REEL": 5678,
+      "STORY": 31834
     },
     "views_follow_split": {
-      "FOLLOWER": 30885,
-      "NON_FOLLOWER": 14474,
+      "FOLLOWER": 30888,
+      "NON_FOLLOWER": 14477,
       "UNKNOWN": 1
     }
   },
