@@ -942,11 +942,11 @@
       "CAROUSEL_CONTAINER": 4739,
       "POST": 2965,
       "REEL": 5622,
-      "STORY": 34267
+      "STORY": 34283
     },
     "views_follow_split": {
-      "FOLLOWER": 32754,
-      "NON_FOLLOWER": 14838,
+      "FOLLOWER": 32769,
+      "NON_FOLLOWER": 14839,
       "UNKNOWN": 1
     }
   },
