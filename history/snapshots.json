@@ -936,16 +936,16 @@
     "profile_activity": {
       "bio_link_taps": 0,
       "business_address_taps": 0,
-      "profile_visits": 4235
+      "profile_visits": 4236
     },
     "views_by_type": {
       "CAROUSEL_CONTAINER": 4585,
       "POST": 2918,
       "REEL": 5521,
-      "STORY": 32872
+      "STORY": 32873
     },
     "views_follow_split": {
-      "FOLLOWER": 31418,
+      "FOLLOWER": 31419,
       "NON_FOLLOWER": 14477,
       "UNKNOWN": 1
     }
