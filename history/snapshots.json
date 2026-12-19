@@ -936,17 +936,17 @@
     "profile_activity": {
       "bio_link_taps": 0,
       "business_address_taps": 0,
-      "profile_visits": 4362
+      "profile_visits": 4363
     },
     "views_by_type": {
-      "CAROUSEL_CONTAINER": 4739,
+      "CAROUSEL_CONTAINER": 4740,
       "POST": 2965,
       "REEL": 5622,
-      "STORY": 34429
+      "STORY": 34432
     },
     "views_follow_split": {
       "FOLLOWER": 32915,
-      "NON_FOLLOWER": 14839,
+      "NON_FOLLOWER": 14843,
       "UNKNOWN": 1
     }
   },
