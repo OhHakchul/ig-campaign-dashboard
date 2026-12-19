@@ -902,7 +902,7 @@
       "all": {
         "POST": 485,
         "REEL": 292,
-        "STORY": 3512
+        "STORY": 3514
       },
       "comments": {
         "POST": 42,
@@ -925,7 +925,7 @@
       }
     },
     "interactions_follow_split": {
-      "FOLLOWER": 4012,
+      "FOLLOWER": 4014,
       "NON_FOLLOWER": 277
     },
     "prev_30": {
@@ -942,10 +942,10 @@
       "CAROUSEL_CONTAINER": 4585,
       "POST": 2918,
       "REEL": 5521,
-      "STORY": 32920
+      "STORY": 32921
     },
     "views_follow_split": {
-      "FOLLOWER": 31462,
+      "FOLLOWER": 31463,
       "NON_FOLLOWER": 14481,
       "UNKNOWN": 1
     }
