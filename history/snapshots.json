@@ -911,7 +911,7 @@
       "likes": {
         "POST": 415,
         "REEL": 267,
-        "STORY": 3298
+        "STORY": 3300
       },
       "reposts": {},
       "saves": {
@@ -936,16 +936,16 @@
     "profile_activity": {
       "bio_link_taps": 0,
       "business_address_taps": 0,
-      "profile_visits": 4242
+      "profile_visits": 4243
     },
     "views_by_type": {
       "CAROUSEL_CONTAINER": 4585,
       "POST": 2918,
       "REEL": 5521,
-      "STORY": 32910
+      "STORY": 32920
     },
     "views_follow_split": {
-      "FOLLOWER": 31452,
+      "FOLLOWER": 31462,
       "NON_FOLLOWER": 14481,
       "UNKNOWN": 1
     }
