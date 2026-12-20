@@ -1045,24 +1045,24 @@
       "NON_FOLLOWER": 277
     },
     "prev_30": {
-      "interactions": 1478,
-      "reach": 2594,
-      "views": 26476
+      "interactions": 1474,
+      "reach": 2591,
+      "views": 26344
     },
     "profile_activity": {
       "bio_link_taps": 0,
       "business_address_taps": 0,
-      "profile_visits": 4284
+      "profile_visits": 4285
     },
     "views_by_type": {
       "CAROUSEL_CONTAINER": 4596,
-      "POST": 2930,
+      "POST": 2931,
       "REEL": 5536,
       "STORY": 33149
     },
     "views_follow_split": {
       "FOLLOWER": 31628,
-      "NON_FOLLOWER": 14582,
+      "NON_FOLLOWER": 14583,
       "UNKNOWN": 1
     }
   },
