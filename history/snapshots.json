@@ -1052,17 +1052,17 @@
     "profile_activity": {
       "bio_link_taps": 0,
       "business_address_taps": 0,
-      "profile_visits": 4160
+      "profile_visits": 4161
     },
     "views_by_type": {
       "CAROUSEL_CONTAINER": 4443,
-      "POST": 2894,
+      "POST": 2899,
       "REEL": 5451,
       "STORY": 32167
     },
     "views_follow_split": {
       "FOLLOWER": 30585,
-      "NON_FOLLOWER": 14369,
+      "NON_FOLLOWER": 14374,
       "UNKNOWN": 1
     }
   },
