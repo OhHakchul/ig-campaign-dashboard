@@ -1134,7 +1134,7 @@
       "all": {
         "POST": 453,
         "REEL": 270,
-        "STORY": 3405
+        "STORY": 3406
       },
       "comments": {
         "POST": 42,
@@ -1143,7 +1143,7 @@
       "likes": {
         "POST": 384,
         "REEL": 246,
-        "STORY": 3201
+        "STORY": 3202
       },
       "reposts": {},
       "saves": {
@@ -1157,7 +1157,7 @@
       }
     },
     "interactions_follow_split": {
-      "FOLLOWER": 3873,
+      "FOLLOWER": 3874,
       "NON_FOLLOWER": 255
     },
     "prev_30": {
@@ -1174,10 +1174,10 @@
       "CAROUSEL_CONTAINER": 4456,
       "POST": 2904,
       "REEL": 5459,
-      "STORY": 32243
+      "STORY": 32248
     },
     "views_follow_split": {
-      "FOLLOWER": 30634,
+      "FOLLOWER": 30639,
       "NON_FOLLOWER": 14427,
       "UNKNOWN": 1
     }
@@ -1204,7 +1204,7 @@
   "_skip_rates": {
     "17964868824255122": 48.7,
     "18016706891733359": 58.6,
-    "18051589343828633": 69.4,
+    "18051589343828633": 69.3,
     "18090804391934128": 57.8,
     "18095540714528817": 60.5,
     "18100647062013227": 51.8,
