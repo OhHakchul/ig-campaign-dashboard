@@ -1284,17 +1284,17 @@
     "profile_activity": {
       "bio_link_taps": 0,
       "business_address_taps": 0,
-      "profile_visits": 4086
+      "profile_visits": 4087
     },
     "views_by_type": {
-      "CAROUSEL_CONTAINER": 4385,
-      "POST": 2891,
+      "CAROUSEL_CONTAINER": 4390,
+      "POST": 2894,
       "REEL": 5417,
-      "STORY": 31567
+      "STORY": 31572
     },
     "views_follow_split": {
-      "FOLLOWER": 30009,
-      "NON_FOLLOWER": 14250,
+      "FOLLOWER": 30014,
+      "NON_FOLLOWER": 14258,
       "UNKNOWN": 1
     }
   },
