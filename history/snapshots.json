@@ -1290,11 +1290,11 @@
       "CAROUSEL_CONTAINER": 4382,
       "POST": 2884,
       "REEL": 5414,
-      "STORY": 31566
+      "STORY": 31567
     },
     "views_follow_split": {
       "FOLLOWER": 30001,
-      "NON_FOLLOWER": 14244,
+      "NON_FOLLOWER": 14245,
       "UNKNOWN": 1
     }
   },
