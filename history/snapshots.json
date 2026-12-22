@@ -1163,7 +1163,7 @@
       "reach": 860,
       "saves": 0,
       "shares": 2,
-      "views": 1703
+      "views": 1704
     }
   },
   "18370675138300628": {
@@ -1375,7 +1375,7 @@
       "likes": {
         "POST": 345,
         "REEL": 219,
-        "STORY": 3038
+        "STORY": 3039
       },
       "reposts": {},
       "saves": {
@@ -1405,12 +1405,12 @@
     "views_by_type": {
       "CAROUSEL_CONTAINER": 4264,
       "POST": 2879,
-      "REEL": 5376,
-      "STORY": 30563
+      "REEL": 5378,
+      "STORY": 30574
     },
     "views_follow_split": {
-      "FOLLOWER": 28977,
-      "NON_FOLLOWER": 14104,
+      "FOLLOWER": 28989,
+      "NON_FOLLOWER": 14105,
       "UNKNOWN": 1
     }
   },
