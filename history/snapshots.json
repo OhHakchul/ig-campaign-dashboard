@@ -1252,10 +1252,7 @@
         "REEL": 250,
         "STORY": 3345
       },
-      "comments": {
-        "POST": 42,
-        "REEL": 9
-      },
+      "comments": {},
       "likes": {
         "POST": 358,
         "REEL": 226,
@@ -1278,7 +1275,7 @@
     },
     "prev_30": {
       "interactions": 1761,
-      "reach": 2749,
+      "reach": 0,
       "views": 28365
     },
     "profile_activity": {
