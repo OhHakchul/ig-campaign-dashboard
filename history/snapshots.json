@@ -70,7 +70,7 @@
       "reach": 875,
       "saves": 3,
       "shares": 6,
-      "views": 1919
+      "views": 1920
     }
   },
   "17876249403527192": {
@@ -218,7 +218,7 @@
       "reach": 621,
       "saves": 2,
       "shares": 4,
-      "views": 1605
+      "views": 1608
     }
   },
   "17898803103574436": {
@@ -326,7 +326,7 @@
       "reach": 2335,
       "saves": 6,
       "shares": 1,
-      "views": 3506
+      "views": 3508
     }
   },
   "17976459642156000": {
@@ -400,7 +400,7 @@
       "reach": 1520,
       "saves": 2,
       "shares": 5,
-      "views": 3139
+      "views": 3141
     }
   },
   "18016706891733359": {
@@ -1132,7 +1132,7 @@
       "reach": 947,
       "saves": 0,
       "shares": 0,
-      "views": 2105
+      "views": 2106
     }
   },
   "_account_daily": {
@@ -1248,18 +1248,18 @@
   "_account_meta": {
     "interactions_by_type": {
       "all": {
-        "POST": 426,
-        "REEL": 250,
-        "STORY": 3345
+        "POST": 409,
+        "REEL": 242,
+        "STORY": 3180
       },
       "comments": {
         "POST": 42,
         "REEL": 9
       },
       "likes": {
-        "POST": 358,
-        "REEL": 226,
-        "STORY": 3149
+        "POST": 342,
+        "REEL": 218,
+        "STORY": 2999
       },
       "reposts": {},
       "saves": {
@@ -1269,32 +1269,32 @@
       "shares": {
         "POST": 13,
         "REEL": 4,
-        "STORY": 26
+        "STORY": 25
       }
     },
     "interactions_follow_split": {
-      "FOLLOWER": 3797,
-      "NON_FOLLOWER": 224
+      "FOLLOWER": 3624,
+      "NON_FOLLOWER": 207
     },
     "prev_30": {
-      "interactions": 1742,
-      "reach": 2741,
-      "views": 28141
+      "interactions": 1932,
+      "reach": 2796,
+      "views": 29645
     },
     "profile_activity": {
       "bio_link_taps": 0,
       "business_address_taps": 0,
-      "profile_visits": 4109
+      "profile_visits": 3986
     },
     "views_by_type": {
-      "CAROUSEL_CONTAINER": 4399,
-      "POST": 2902,
-      "REEL": 5420,
-      "STORY": 31576
+      "CAROUSEL_CONTAINER": 4240,
+      "POST": 2869,
+      "REEL": 5364,
+      "STORY": 30320
     },
     "views_follow_split": {
-      "FOLLOWER": 30027,
-      "NON_FOLLOWER": 14269,
+      "FOLLOWER": 28733,
+      "NON_FOLLOWER": 14059,
       "UNKNOWN": 1
     }
   },
