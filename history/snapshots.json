@@ -1490,8 +1490,8 @@
   "_account_meta": {
     "interactions_by_type": {
       "all": {
-        "POST": 395,
-        "REEL": 232,
+        "POST": 396,
+        "REEL": 233,
         "STORY": 3245
       },
       "comments": {
@@ -1499,8 +1499,8 @@
         "REEL": 9
       },
       "likes": {
-        "POST": 329,
-        "REEL": 208,
+        "POST": 330,
+        "REEL": 209,
         "STORY": 3061
       },
       "reposts": {},
@@ -1515,7 +1515,7 @@
       }
     },
     "interactions_follow_split": {
-      "FOLLOWER": 3668,
+      "FOLLOWER": 3670,
       "NON_FOLLOWER": 204
     },
     "prev_30": {
@@ -1530,12 +1530,12 @@
     },
     "views_by_type": {
       "CAROUSEL_CONTAINER": 4227,
-      "POST": 2875,
-      "REEL": 5372,
-      "STORY": 30775
+      "POST": 2876,
+      "REEL": 5374,
+      "STORY": 30781
     },
     "views_follow_split": {
-      "FOLLOWER": 29123,
+      "FOLLOWER": 29132,
       "NON_FOLLOWER": 14125,
       "UNKNOWN": 1
     }
