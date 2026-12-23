@@ -1529,14 +1529,14 @@
       "profile_visits": 3910
     },
     "views_by_type": {
-      "CAROUSEL_CONTAINER": 4220,
+      "CAROUSEL_CONTAINER": 4221,
       "POST": 2875,
       "REEL": 5372,
       "STORY": 30757
     },
     "views_follow_split": {
       "FOLLOWER": 29105,
-      "NON_FOLLOWER": 14118,
+      "NON_FOLLOWER": 14119,
       "UNKNOWN": 1
     }
   },
