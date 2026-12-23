@@ -1400,16 +1400,16 @@
     "profile_activity": {
       "bio_link_taps": 0,
       "business_address_taps": 0,
-      "profile_visits": 4015
+      "profile_visits": 4016
     },
     "views_by_type": {
       "CAROUSEL_CONTAINER": 4273,
       "POST": 2884,
       "REEL": 5380,
-      "STORY": 30640
+      "STORY": 30643
     },
     "views_follow_split": {
-      "FOLLOWER": 29041,
+      "FOLLOWER": 29044,
       "NON_FOLLOWER": 14135,
       "UNKNOWN": 1
     }
