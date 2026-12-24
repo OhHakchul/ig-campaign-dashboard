@@ -387,7 +387,7 @@
     "2026-12-24": {
       "comments": 8,
       "likes": 78,
-      "reach": 2341,
+      "reach": 2344,
       "saves": 6,
       "shares": 1,
       "views": 3516
@@ -497,10 +497,10 @@
     "2026-12-24": {
       "comments": 13,
       "likes": 32,
-      "reach": 1232,
+      "reach": 1238,
       "saves": 4,
       "shares": 1,
-      "views": 1544
+      "views": 1549
     }
   },
   "18016706891733359": {
@@ -1494,15 +1494,15 @@
       "views": 310
     },
     "2026-12-24": {
-      "views": 832
+      "views": 860
     }
   },
   "_account_meta": {
     "interactions_by_type": {
       "all": {
         "POST": 374,
-        "REEL": 272,
-        "STORY": 3294
+        "REEL": 273,
+        "STORY": 3295
       },
       "comments": {
         "POST": 38,
@@ -1510,8 +1510,8 @@
       },
       "likes": {
         "POST": 312,
-        "REEL": 228,
-        "STORY": 3108
+        "REEL": 229,
+        "STORY": 3109
       },
       "reposts": {},
       "saves": {
@@ -1525,8 +1525,8 @@
       }
     },
     "interactions_follow_split": {
-      "FOLLOWER": 3744,
-      "NON_FOLLOWER": 196
+      "FOLLOWER": 3745,
+      "NON_FOLLOWER": 197
     },
     "prev_30": {
       "interactions": 1993,
@@ -1536,17 +1536,17 @@
     "profile_activity": {
       "bio_link_taps": 0,
       "business_address_taps": 0,
-      "profile_visits": 3873
+      "profile_visits": 3876
     },
     "views_by_type": {
-      "CAROUSEL_CONTAINER": 4174,
-      "POST": 2866,
-      "REEL": 6824,
-      "STORY": 31225
+      "CAROUSEL_CONTAINER": 4187,
+      "POST": 2870,
+      "REEL": 6868,
+      "STORY": 31250
     },
     "views_follow_split": {
-      "FOLLOWER": 29892,
-      "NON_FOLLOWER": 15196,
+      "FOLLOWER": 29949,
+      "NON_FOLLOWER": 15225,
       "UNKNOWN": 1
     }
   },
@@ -1574,7 +1574,7 @@
   "_skip_rates": {
     "17964868824255122": 48.5,
     "17999748171024779": 0,
-    "18004739865042530": 51,
+    "18004739865042530": 51.5,
     "18016706891733359": 58.7,
     "18051589343828633": 69.5,
     "18090804391934128": 57.8,
