@@ -545,7 +545,7 @@
     "2026-12-25": {
       "comments": 13,
       "likes": 44,
-      "reach": 1474,
+      "reach": 1476,
       "saves": 5,
       "shares": 2,
       "views": 1945
@@ -1665,12 +1665,12 @@
     "views_by_type": {
       "CAROUSEL_CONTAINER": 4230,
       "POST": 2893,
-      "REEL": 7296,
-      "STORY": 31778
+      "REEL": 7297,
+      "STORY": 31783
     },
     "views_follow_split": {
-      "FOLLOWER": 30651,
-      "NON_FOLLOWER": 15544,
+      "FOLLOWER": 30653,
+      "NON_FOLLOWER": 15548,
       "UNKNOWN": 2
     }
   },
