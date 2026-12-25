@@ -1750,7 +1750,7 @@
       "all": {
         "POST": 376,
         "REEL": 289,
-        "STORY": 3454
+        "STORY": 3455
       },
       "comments": {
         "POST": 38,
@@ -1773,7 +1773,7 @@
       }
     },
     "interactions_follow_split": {
-      "FOLLOWER": 3909,
+      "FOLLOWER": 3910,
       "NON_FOLLOWER": 210
     },
     "prev_30": {
@@ -1789,12 +1789,12 @@
     "views_by_type": {
       "CAROUSEL_CONTAINER": 4135,
       "POST": 2885,
-      "REEL": 7347,
-      "STORY": 32037
+      "REEL": 7350,
+      "STORY": 32057
     },
     "views_follow_split": {
-      "FOLLOWER": 30822,
-      "NON_FOLLOWER": 15580,
+      "FOLLOWER": 30843,
+      "NON_FOLLOWER": 15582,
       "UNKNOWN": 2
     }
   },
