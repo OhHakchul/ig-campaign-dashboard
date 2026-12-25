@@ -419,7 +419,7 @@
     "2026-12-25": {
       "comments": 8,
       "likes": 78,
-      "reach": 2344,
+      "reach": 2347,
       "saves": 6,
       "shares": 1,
       "views": 3526
@@ -548,7 +548,7 @@
       "reach": 1480,
       "saves": 5,
       "shares": 2,
-      "views": 1945
+      "views": 1946
     }
   },
   "18016706891733359": {
@@ -1398,7 +1398,7 @@
     "2026-12-25": {
       "comments": 1,
       "likes": 43,
-      "reach": 870,
+      "reach": 872,
       "saves": 0,
       "shares": 2,
       "views": 1721
@@ -1624,18 +1624,18 @@
   "_account_meta": {
     "interactions_by_type": {
       "all": {
-        "POST": 376,
-        "REEL": 289,
-        "STORY": 3375
+        "POST": 371,
+        "REEL": 285,
+        "STORY": 3241
       },
       "comments": {
         "POST": 38,
         "REEL": 22
       },
       "likes": {
-        "POST": 314,
-        "REEL": 242,
-        "STORY": 3187
+        "POST": 310,
+        "REEL": 238,
+        "STORY": 3060
       },
       "reposts": {},
       "saves": {
@@ -1649,28 +1649,28 @@
       }
     },
     "interactions_follow_split": {
-      "FOLLOWER": 3835,
-      "NON_FOLLOWER": 205
+      "FOLLOWER": 3696,
+      "NON_FOLLOWER": 201
     },
     "prev_30": {
-      "interactions": 1975,
-      "reach": 2630,
-      "views": 28003
+      "interactions": 2118,
+      "reach": 2637,
+      "views": 28863
     },
     "profile_activity": {
       "bio_link_taps": 0,
       "business_address_taps": 0,
-      "profile_visits": 3926
+      "profile_visits": 3841
     },
     "views_by_type": {
-      "CAROUSEL_CONTAINER": 4230,
-      "POST": 2893,
-      "REEL": 7302,
-      "STORY": 31793
+      "CAROUSEL_CONTAINER": 4124,
+      "POST": 2872,
+      "REEL": 7263,
+      "STORY": 31101
     },
     "views_follow_split": {
-      "FOLLOWER": 30656,
-      "NON_FOLLOWER": 15560,
+      "FOLLOWER": 29882,
+      "NON_FOLLOWER": 15476,
       "UNKNOWN": 2
     }
   },
