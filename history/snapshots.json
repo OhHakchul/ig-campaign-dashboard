@@ -1883,7 +1883,7 @@
       "likes": {
         "POST": 309,
         "REEL": 241,
-        "STORY": 3255
+        "STORY": 3258
       },
       "reposts": {},
       "saves": {
@@ -1914,10 +1914,10 @@
       "CAROUSEL_CONTAINER": 4130,
       "POST": 2900,
       "REEL": 7442,
-      "STORY": 32606
+      "STORY": 32622
     },
     "views_follow_split": {
-      "FOLLOWER": 31436,
+      "FOLLOWER": 31452,
       "NON_FOLLOWER": 15640,
       "UNKNOWN": 2
     }
