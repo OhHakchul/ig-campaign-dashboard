@@ -1742,7 +1742,7 @@
       "views": 529
     },
     "2026-12-26": {
-      "views": 195
+      "views": 202
     }
   },
   "_account_meta": {
@@ -1788,13 +1788,13 @@
     },
     "views_by_type": {
       "CAROUSEL_CONTAINER": 4121,
-      "POST": 2887,
-      "REEL": 7404,
-      "STORY": 32243
+      "POST": 2888,
+      "REEL": 7405,
+      "STORY": 32262
     },
     "views_follow_split": {
-      "FOLLOWER": 31059,
-      "NON_FOLLOWER": 15594,
+      "FOLLOWER": 31079,
+      "NON_FOLLOWER": 15595,
       "UNKNOWN": 2
     }
   },
