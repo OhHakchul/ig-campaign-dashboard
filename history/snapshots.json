@@ -1908,17 +1908,17 @@
     "profile_activity": {
       "bio_link_taps": 0,
       "business_address_taps": 0,
-      "profile_visits": 3819
+      "profile_visits": 3821
     },
     "views_by_type": {
       "CAROUSEL_CONTAINER": 4130,
-      "POST": 2897,
-      "REEL": 7431,
-      "STORY": 32526
+      "POST": 2898,
+      "REEL": 7437,
+      "STORY": 32553
     },
     "views_follow_split": {
-      "FOLLOWER": 31355,
-      "NON_FOLLOWER": 15627,
+      "FOLLOWER": 31386,
+      "NON_FOLLOWER": 15630,
       "UNKNOWN": 2
     }
   },
