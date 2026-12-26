@@ -110,7 +110,7 @@
       "reach": 912,
       "saves": 3,
       "shares": 6,
-      "views": 1980
+      "views": 1981
     }
   },
   "17876249403527192": {
@@ -1913,11 +1913,11 @@
     "views_by_type": {
       "CAROUSEL_CONTAINER": 4130,
       "POST": 2902,
-      "REEL": 7451,
-      "STORY": 32662
+      "REEL": 7452,
+      "STORY": 32669
     },
     "views_follow_split": {
-      "FOLLOWER": 31493,
+      "FOLLOWER": 31501,
       "NON_FOLLOWER": 15650,
       "UNKNOWN": 2
     }
