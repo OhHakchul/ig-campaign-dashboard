@@ -107,7 +107,7 @@
     "2026-12-27": {
       "comments": 18,
       "likes": 102,
-      "reach": 932,
+      "reach": 936,
       "saves": 3,
       "shares": 6,
       "views": 2006
@@ -1866,13 +1866,13 @@
       "views": 463
     },
     "2026-12-27": {
-      "views": 14
+      "views": 32
     }
   },
   "_account_meta": {
     "interactions_by_type": {
       "all": {
-        "POST": 360,
+        "POST": 361,
         "REEL": 281,
         "STORY": 3248
       },
@@ -1881,7 +1881,7 @@
         "REEL": 22
       },
       "likes": {
-        "POST": 299,
+        "POST": 300,
         "REEL": 234,
         "STORY": 3074
       },
@@ -1898,7 +1898,7 @@
     },
     "interactions_follow_split": {
       "FOLLOWER": 3687,
-      "NON_FOLLOWER": 202
+      "NON_FOLLOWER": 203
     },
     "prev_30": {
       "interactions": 2430,
@@ -1912,13 +1912,13 @@
     },
     "views_by_type": {
       "CAROUSEL_CONTAINER": 4121,
-      "POST": 2918,
+      "POST": 2921,
       "REEL": 7462,
-      "STORY": 31468
+      "STORY": 31490
     },
     "views_follow_split": {
-      "FOLLOWER": 30340,
-      "NON_FOLLOWER": 15627,
+      "FOLLOWER": 30362,
+      "NON_FOLLOWER": 15630,
       "UNKNOWN": 2
     }
   },
