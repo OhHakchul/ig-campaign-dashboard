@@ -1998,7 +1998,7 @@
       "all": {
         "POST": 364,
         "REEL": 285,
-        "STORY": 3356
+        "STORY": 3357
       },
       "comments": {
         "POST": 38,
@@ -2021,7 +2021,7 @@
       }
     },
     "interactions_follow_split": {
-      "FOLLOWER": 3802,
+      "FOLLOWER": 3803,
       "NON_FOLLOWER": 203
     },
     "prev_30": {
@@ -2038,10 +2038,10 @@
       "CAROUSEL_CONTAINER": 4142,
       "POST": 2938,
       "REEL": 7499,
-      "STORY": 32698
+      "STORY": 32709
     },
     "views_follow_split": {
-      "FOLLOWER": 31611,
+      "FOLLOWER": 31622,
       "NON_FOLLOWER": 15664,
       "UNKNOWN": 2
     }
