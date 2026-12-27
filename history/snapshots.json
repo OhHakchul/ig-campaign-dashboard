@@ -1912,13 +1912,13 @@
     },
     "views_by_type": {
       "CAROUSEL_CONTAINER": 4155,
-      "POST": 2922,
-      "REEL": 7476,
+      "POST": 2924,
+      "REEL": 7477,
       "STORY": 33075
     },
     "views_follow_split": {
-      "FOLLOWER": 31941,
-      "NON_FOLLOWER": 15685,
+      "FOLLOWER": 31942,
+      "NON_FOLLOWER": 15687,
       "UNKNOWN": 2
     }
   },
