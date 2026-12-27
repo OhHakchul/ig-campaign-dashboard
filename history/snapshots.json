@@ -1998,7 +1998,7 @@
       "all": {
         "POST": 364,
         "REEL": 285,
-        "STORY": 3359
+        "STORY": 3360
       },
       "comments": {
         "POST": 38,
@@ -2007,7 +2007,7 @@
       "likes": {
         "POST": 303,
         "REEL": 238,
-        "STORY": 3164
+        "STORY": 3160
       },
       "reposts": {},
       "saves": {
@@ -2021,7 +2021,7 @@
       }
     },
     "interactions_follow_split": {
-      "FOLLOWER": 3805,
+      "FOLLOWER": 3806,
       "NON_FOLLOWER": 203
     },
     "prev_30": {
@@ -2038,10 +2038,10 @@
       "CAROUSEL_CONTAINER": 4142,
       "POST": 2938,
       "REEL": 7500,
-      "STORY": 32725
+      "STORY": 32739
     },
     "views_follow_split": {
-      "FOLLOWER": 31638,
+      "FOLLOWER": 31652,
       "NON_FOLLOWER": 15665,
       "UNKNOWN": 2
     }
