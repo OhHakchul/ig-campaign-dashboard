@@ -107,10 +107,10 @@
     "2026-12-27": {
       "comments": 18,
       "likes": 101,
-      "reach": 928,
+      "reach": 931,
       "saves": 3,
       "shares": 6,
-      "views": 2002
+      "views": 2003
     }
   },
   "17876249403527192": {
@@ -1866,7 +1866,7 @@
       "views": 463
     },
     "2026-12-27": {
-      "views": 3
+      "views": 5
     }
   },
   "_account_meta": {
@@ -1911,14 +1911,14 @@
       "profile_visits": 3784
     },
     "views_by_type": {
-      "CAROUSEL_CONTAINER": 4120,
-      "POST": 2915,
+      "CAROUSEL_CONTAINER": 4121,
+      "POST": 2917,
       "REEL": 7462,
-      "STORY": 31466
+      "STORY": 31467
     },
     "views_follow_split": {
-      "FOLLOWER": 30338,
-      "NON_FOLLOWER": 15623,
+      "FOLLOWER": 30339,
+      "NON_FOLLOWER": 15626,
       "UNKNOWN": 2
     }
   },
