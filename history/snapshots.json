@@ -1911,14 +1911,14 @@
       "profile_visits": 3841
     },
     "views_by_type": {
-      "CAROUSEL_CONTAINER": 4148,
+      "CAROUSEL_CONTAINER": 4151,
       "POST": 2918,
-      "REEL": 7471,
-      "STORY": 32989
+      "REEL": 7472,
+      "STORY": 32990
     },
     "views_follow_split": {
-      "FOLLOWER": 31847,
-      "NON_FOLLOWER": 15677,
+      "FOLLOWER": 31848,
+      "NON_FOLLOWER": 15681,
       "UNKNOWN": 2
     }
   },
