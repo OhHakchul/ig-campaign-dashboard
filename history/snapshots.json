@@ -1998,7 +1998,7 @@
       "all": {
         "POST": 364,
         "REEL": 286,
-        "STORY": 3514
+        "STORY": 3515
       },
       "comments": {
         "POST": 38,
@@ -2017,17 +2017,17 @@
       "shares": {
         "POST": 13,
         "REEL": 8,
-        "STORY": 24
+        "STORY": 25
       }
     },
     "interactions_follow_split": {
-      "FOLLOWER": 3960,
+      "FOLLOWER": 3961,
       "NON_FOLLOWER": 204
     },
     "prev_30": {
-      "interactions": 2430,
-      "reach": 2531,
-      "views": 29655
+      "interactions": 2401,
+      "reach": 2497,
+      "views": 28353
     },
     "profile_activity": {
       "bio_link_taps": 0,
@@ -2038,10 +2038,10 @@
       "CAROUSEL_CONTAINER": 4149,
       "POST": 2945,
       "REEL": 7515,
-      "STORY": 33806
+      "STORY": 33840
     },
     "views_follow_split": {
-      "FOLLOWER": 32685,
+      "FOLLOWER": 32719,
       "NON_FOLLOWER": 15728,
       "UNKNOWN": 2
     }
