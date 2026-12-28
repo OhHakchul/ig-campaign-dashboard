@@ -1611,7 +1611,7 @@
       "reach": 327,
       "saves": 0,
       "shares": 5,
-      "views": 1114
+      "views": 1122
     }
   },
   "18153083956510952": {
@@ -2177,13 +2177,13 @@
       "profile_visits": 3797
     },
     "views_by_type": {
-      "CAROUSEL_CONTAINER": 5202,
+      "CAROUSEL_CONTAINER": 5220,
       "POST": 2940,
       "REEL": 7524,
       "STORY": 34366
     },
     "views_follow_split": {
-      "FOLLOWER": 34316,
+      "FOLLOWER": 34334,
       "NON_FOLLOWER": 15714,
       "UNKNOWN": 2
     }
