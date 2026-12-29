@@ -2132,7 +2132,7 @@
       "views": 1707
     },
     "2026-12-29": {
-      "views": 125
+      "views": 127
     }
   },
   "_account_meta": {
@@ -2174,17 +2174,17 @@
     "profile_activity": {
       "bio_link_taps": 0,
       "business_address_taps": 0,
-      "profile_visits": 3728
+      "profile_visits": 3729
     },
     "views_by_type": {
-      "CAROUSEL_CONTAINER": 5679,
-      "POST": 2937,
-      "REEL": 7553,
-      "STORY": 34514
+      "CAROUSEL_CONTAINER": 5698,
+      "POST": 2938,
+      "REEL": 7555,
+      "STORY": 34538
     },
     "views_follow_split": {
-      "FOLLOWER": 34995,
-      "NON_FOLLOWER": 15686,
+      "FOLLOWER": 35040,
+      "NON_FOLLOWER": 15687,
       "UNKNOWN": 2
     }
   },
