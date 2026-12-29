@@ -2309,14 +2309,14 @@
       "profile_visits": 3756
     },
     "views_by_type": {
-      "CAROUSEL_CONTAINER": 5826,
+      "CAROUSEL_CONTAINER": 5827,
       "POST": 2952,
-      "REEL": 7681,
+      "REEL": 7682,
       "STORY": 34990
     },
     "views_follow_split": {
-      "FOLLOWER": 35628,
-      "NON_FOLLOWER": 15819,
+      "FOLLOWER": 35629,
+      "NON_FOLLOWER": 15820,
       "UNKNOWN": 2
     }
   },
