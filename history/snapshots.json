@@ -2280,7 +2280,7 @@
       },
       "likes": {
         "POST": 348,
-        "REEL": 237,
+        "REEL": 238,
         "STORY": 3413
       },
       "reposts": {},
@@ -2311,12 +2311,12 @@
     "views_by_type": {
       "CAROUSEL_CONTAINER": 5826,
       "POST": 2952,
-      "REEL": 7677,
+      "REEL": 7679,
       "STORY": 34990
     },
     "views_follow_split": {
       "FOLLOWER": 35628,
-      "NON_FOLLOWER": 15815,
+      "NON_FOLLOWER": 15817,
       "UNKNOWN": 2
     }
   },
