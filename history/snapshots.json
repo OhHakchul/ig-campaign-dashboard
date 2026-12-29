@@ -740,7 +740,7 @@
       "reach": 1628,
       "saves": 5,
       "shares": 2,
-      "views": 2245
+      "views": 2246
     }
   },
   "18016706891733359": {
@@ -1611,7 +1611,7 @@
       "reach": 440,
       "saves": 0,
       "shares": 5,
-      "views": 1535
+      "views": 1536
     }
   },
   "18153083956510952": {
@@ -2174,17 +2174,17 @@
     "profile_activity": {
       "bio_link_taps": 0,
       "business_address_taps": 0,
-      "profile_visits": 3824
+      "profile_visits": 3825
     },
     "views_by_type": {
-      "CAROUSEL_CONTAINER": 5666,
+      "CAROUSEL_CONTAINER": 5679,
       "POST": 2963,
       "REEL": 7565,
-      "STORY": 34715
+      "STORY": 34717
     },
     "views_follow_split": {
-      "FOLLOWER": 35123,
-      "NON_FOLLOWER": 15784,
+      "FOLLOWER": 35137,
+      "NON_FOLLOWER": 15785,
       "UNKNOWN": 2
     }
   },
