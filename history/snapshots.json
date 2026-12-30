@@ -2408,11 +2408,11 @@
       },
       "comments": {
         "POST": 42,
-        "REEL": 38
+        "REEL": 39
       },
       "likes": {
         "POST": 349,
-        "REEL": 239,
+        "REEL": 240,
         "STORY": 3469
       },
       "reposts": {},
@@ -2441,13 +2441,13 @@
       "profile_visits": 3741
     },
     "views_by_type": {
-      "CAROUSEL_CONTAINER": 5875,
+      "CAROUSEL_CONTAINER": 5876,
       "POST": 2958,
       "REEL": 7873,
       "STORY": 35673
     },
     "views_follow_split": {
-      "FOLLOWER": 36372,
+      "FOLLOWER": 36373,
       "NON_FOLLOWER": 16003,
       "UNKNOWN": 4
     }
