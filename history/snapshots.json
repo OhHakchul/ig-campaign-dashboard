@@ -2438,17 +2438,17 @@
     "profile_activity": {
       "bio_link_taps": 0,
       "business_address_taps": 0,
-      "profile_visits": 3739
+      "profile_visits": 3740
     },
     "views_by_type": {
-      "CAROUSEL_CONTAINER": 5874,
+      "CAROUSEL_CONTAINER": 5875,
       "POST": 2958,
       "REEL": 7871,
       "STORY": 35673
     },
     "views_follow_split": {
       "FOLLOWER": 36372,
-      "NON_FOLLOWER": 16000,
+      "NON_FOLLOWER": 16001,
       "UNKNOWN": 4
     }
   },
