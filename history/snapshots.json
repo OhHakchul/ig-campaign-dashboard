@@ -831,12 +831,12 @@
       "views": 2562
     },
     "2026-12-31": {
-      "comments": 31,
-      "likes": 58,
+      "comments": 32,
+      "likes": 59,
       "reach": 1865,
       "saves": 6,
       "shares": 2,
-      "views": 2588
+      "views": 2591
     }
   },
   "18016706891733359": {
@@ -2443,12 +2443,12 @@
     "views_by_type": {
       "CAROUSEL_CONTAINER": 5881,
       "POST": 2959,
-      "REEL": 7886,
-      "STORY": 35727
+      "REEL": 7890,
+      "STORY": 35729
     },
     "views_follow_split": {
-      "FOLLOWER": 36430,
-      "NON_FOLLOWER": 16019,
+      "FOLLOWER": 36432,
+      "NON_FOLLOWER": 16023,
       "UNKNOWN": 4
     }
   },
