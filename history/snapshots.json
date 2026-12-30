@@ -788,7 +788,7 @@
       "reach": 1751,
       "saves": 6,
       "shares": 2,
-      "views": 2428
+      "views": 2430
     }
   },
   "18016706891733359": {
@@ -2306,17 +2306,17 @@
     "profile_activity": {
       "bio_link_taps": 0,
       "business_address_taps": 0,
-      "profile_visits": 3760
+      "profile_visits": 3761
     },
     "views_by_type": {
-      "CAROUSEL_CONTAINER": 5841,
+      "CAROUSEL_CONTAINER": 5842,
       "POST": 2952,
-      "REEL": 7739,
-      "STORY": 34997
+      "REEL": 7741,
+      "STORY": 34998
     },
     "views_follow_split": {
-      "FOLLOWER": 35652,
-      "NON_FOLLOWER": 15875,
+      "FOLLOWER": 35654,
+      "NON_FOLLOWER": 15877,
       "UNKNOWN": 2
     }
   },
@@ -2345,7 +2345,7 @@
   "_skip_rates": {
     "17964868824255122": 48.6,
     "17999748171024779": 0,
-    "18004739865042530": 52.9,
+    "18004739865042530": 52.8,
     "18016706891733359": 58.5,
     "18051589343828633": 69.1,
     "18090804391934128": 57.7,
