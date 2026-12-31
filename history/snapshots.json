@@ -2573,13 +2573,13 @@
       "profile_visits": 3693
     },
     "views_by_type": {
-      "CAROUSEL_CONTAINER": 5902,
+      "CAROUSEL_CONTAINER": 5903,
       "POST": 2950,
       "REEL": 5259,
-      "STORY": 35898
+      "STORY": 35900
     },
     "views_follow_split": {
-      "FOLLOWER": 35927,
+      "FOLLOWER": 35930,
       "NON_FOLLOWER": 14078,
       "UNKNOWN": 4
     }
