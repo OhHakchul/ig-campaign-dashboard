@@ -2570,17 +2570,17 @@
     "profile_activity": {
       "bio_link_taps": 0,
       "business_address_taps": 0,
-      "profile_visits": 3696
+      "profile_visits": 3697
     },
     "views_by_type": {
       "CAROUSEL_CONTAINER": 5907,
       "POST": 2950,
-      "REEL": 5270,
-      "STORY": 35970
+      "REEL": 5272,
+      "STORY": 35986
     },
     "views_follow_split": {
-      "FOLLOWER": 35995,
-      "NON_FOLLOWER": 14098,
+      "FOLLOWER": 36011,
+      "NON_FOLLOWER": 14100,
       "UNKNOWN": 4
     }
   },
@@ -2609,7 +2609,7 @@
   "_skip_rates": {
     "17964868824255122": 48.6,
     "17999748171024779": 0,
-    "18004739865042530": 51.6,
+    "18004739865042530": 51.7,
     "18016706891733359": 58.6,
     "18051589343828633": 69.1,
     "18090804391934128": 57.7,
