@@ -2534,7 +2534,7 @@
   "_account_meta": {
     "interactions_by_type": {
       "all": {
-        "POST": 436,
+        "POST": 437,
         "REEL": 259,
         "STORY": 3706
       },
@@ -2543,7 +2543,7 @@
         "REEL": 42
       },
       "likes": {
-        "POST": 356,
+        "POST": 357,
         "REEL": 200,
         "STORY": 3488
       },
@@ -2559,7 +2559,7 @@
       }
     },
     "interactions_follow_split": {
-      "FOLLOWER": 4170,
+      "FOLLOWER": 4171,
       "NON_FOLLOWER": 231
     },
     "prev_30": {
@@ -2573,13 +2573,13 @@
       "profile_visits": 3697
     },
     "views_by_type": {
-      "CAROUSEL_CONTAINER": 5907,
+      "CAROUSEL_CONTAINER": 5908,
       "POST": 2950,
-      "REEL": 5272,
-      "STORY": 35986
+      "REEL": 5274,
+      "STORY": 36007
     },
     "views_follow_split": {
-      "FOLLOWER": 36011,
+      "FOLLOWER": 36035,
       "NON_FOLLOWER": 14100,
       "UNKNOWN": 4
     }
