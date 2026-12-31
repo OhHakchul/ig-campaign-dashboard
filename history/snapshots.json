@@ -836,7 +836,7 @@
       "reach": 1885,
       "saves": 6,
       "shares": 2,
-      "views": 2626
+      "views": 2627
     }
   },
   "18016706891733359": {
@@ -2444,10 +2444,10 @@
       "CAROUSEL_CONTAINER": 5889,
       "POST": 2959,
       "REEL": 7930,
-      "STORY": 35779
+      "STORY": 35789
     },
     "views_follow_split": {
-      "FOLLOWER": 36487,
+      "FOLLOWER": 36497,
       "NON_FOLLOWER": 16066,
       "UNKNOWN": 4
     }
