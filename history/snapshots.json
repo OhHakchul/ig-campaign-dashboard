@@ -2443,12 +2443,12 @@
     "views_by_type": {
       "CAROUSEL_CONTAINER": 5877,
       "POST": 2945,
-      "REEL": 5200,
-      "STORY": 35757
+      "REEL": 5201,
+      "STORY": 35765
     },
     "views_follow_split": {
-      "FOLLOWER": 35733,
-      "NON_FOLLOWER": 14042,
+      "FOLLOWER": 35737,
+      "NON_FOLLOWER": 14047,
       "UNKNOWN": 4
     }
   },
