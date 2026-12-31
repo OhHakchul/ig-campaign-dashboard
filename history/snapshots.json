@@ -1923,7 +1923,7 @@
     "2027-01-01": {
       "comments": 4,
       "likes": 68,
-      "reach": 534,
+      "reach": 535,
       "saves": 0,
       "shares": 10,
       "views": 1859
@@ -2573,14 +2573,14 @@
       "profile_visits": 3699
     },
     "views_by_type": {
-      "CAROUSEL_CONTAINER": 5911,
+      "CAROUSEL_CONTAINER": 5912,
       "POST": 2951,
-      "REEL": 5281,
+      "REEL": 5282,
       "STORY": 36103
     },
     "views_follow_split": {
-      "FOLLOWER": 36137,
-      "NON_FOLLOWER": 14105,
+      "FOLLOWER": 36138,
+      "NON_FOLLOWER": 14106,
       "UNKNOWN": 4
     }
   },
@@ -2609,7 +2609,7 @@
   "_skip_rates": {
     "17964868824255122": 48.6,
     "17999748171024779": 0,
-    "18004739865042530": 51.7,
+    "18004739865042530": 51.6,
     "18016706891733359": 58.6,
     "18051589343828633": 69.1,
     "18090804391934128": 57.7,
