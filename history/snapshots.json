@@ -2702,16 +2702,16 @@
     "profile_activity": {
       "bio_link_taps": 0,
       "business_address_taps": 0,
-      "profile_visits": 3656
+      "profile_visits": 3657
     },
     "views_by_type": {
       "CAROUSEL_CONTAINER": 5915,
-      "POST": 2939,
+      "POST": 2940,
       "REEL": 5189,
-      "STORY": 35787
+      "STORY": 35795
     },
     "views_follow_split": {
-      "FOLLOWER": 35641,
+      "FOLLOWER": 35650,
       "NON_FOLLOWER": 14181,
       "UNKNOWN": 8
     }
