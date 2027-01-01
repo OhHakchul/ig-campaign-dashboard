@@ -678,7 +678,7 @@
       "reach": 2382,
       "saves": 6,
       "shares": 1,
-      "views": 3572
+      "views": 3573
     }
   },
   "17976459642156000": {
@@ -929,7 +929,7 @@
     "2027-01-02": {
       "comments": 43,
       "likes": 62,
-      "reach": 2003,
+      "reach": 2009,
       "saves": 7,
       "shares": 2,
       "views": 2859
@@ -2707,13 +2707,13 @@
     "views_by_type": {
       "CAROUSEL_CONTAINER": 5923,
       "POST": 2942,
-      "REEL": 5215,
+      "REEL": 5218,
       "STORY": 35809
     },
     "views_follow_split": {
       "FOLLOWER": 35674,
-      "NON_FOLLOWER": 14205,
-      "UNKNOWN": 10
+      "NON_FOLLOWER": 14207,
+      "UNKNOWN": 11
     }
   },
   "_share_keys": {
