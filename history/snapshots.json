@@ -929,7 +929,7 @@
     "2027-01-02": {
       "comments": 45,
       "likes": 63,
-      "reach": 2033,
+      "reach": 2036,
       "saves": 7,
       "shares": 2,
       "views": 2909
@@ -2707,12 +2707,12 @@
     "views_by_type": {
       "CAROUSEL_CONTAINER": 5930,
       "POST": 2943,
-      "REEL": 5269,
-      "STORY": 35850
+      "REEL": 5271,
+      "STORY": 35854
     },
     "views_follow_split": {
-      "FOLLOWER": 35717,
-      "NON_FOLLOWER": 14260,
+      "FOLLOWER": 35721,
+      "NON_FOLLOWER": 14262,
       "UNKNOWN": 15
     }
   },
