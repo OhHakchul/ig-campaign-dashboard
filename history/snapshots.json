@@ -2660,7 +2660,7 @@
       "views": 295
     },
     "2027-01-02": {
-      "views": 23
+      "views": 29
     }
   },
   "_account_meta": {
@@ -2707,12 +2707,12 @@
     "views_by_type": {
       "CAROUSEL_CONTAINER": 5912,
       "POST": 2935,
-      "REEL": 5220,
-      "STORY": 34806
+      "REEL": 5221,
+      "STORY": 34825
     },
     "views_follow_split": {
-      "FOLLOWER": 34800,
-      "NON_FOLLOWER": 14058,
+      "FOLLOWER": 34819,
+      "NON_FOLLOWER": 14059,
       "UNKNOWN": 15
     }
   },
